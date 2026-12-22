@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Mercado À Mão de Semear — Portal de hortas escolares e alimentação saudável">
 <meta name="twitter:description" content="Portal do projeto Mercado À Mão de Semear: hortas escolares, alimentação saudável, manual vivo para professores, calendário da horta, recursos e rede de escolas e parceiros. Boa Prática em Saúde Escolar (PNSE).">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Mercado À Mão de Semear","alternateName":["Portal MMS","Mercado à Mão de Semear"],"url":"https://portalmms.vercel.app/","inLanguage":"pt-PT","description":"Portal do projeto Mercado À Mão de Semear: hortas escolares, alimentação saudável, manual vivo para professores, calendário da horta, recursos e rede de escolas e parceiros. Boa Prática em Saúde Escolar (PNSE)."}</script>
+<script type="application/ld+json">{"@context":"https:\/\/schema.org","@type":"WebSite","name":"Mercado À Mão de Semear","alternateName":["Portal MMS","Mercado à Mão de Semear"],"url":"https:\/\/portalmms.vercel.app\/","inLanguage":"pt-PT","description":"Portal do projeto Mercado À Mão de Semear: hortas escolares, alimentação saudável, manual vivo para professores, calendário da horta, recursos e rede de escolas e parceiros. Boa Prática em Saúde Escolar (PNSE)."}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -355,6 +355,8 @@ nav.main .menu a small{display:block;font-weight:400;font-size:.8rem;color:var(-
   .logo{width:60px}
   nav.main{display:none;flex-direction:column;align-items:stretch;gap:0}
   nav.main.open{display:flex;flex-wrap:nowrap;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+   body.menu-aberto .top{position:relative;top:auto}
+   body.menu-aberto nav.main.open{max-height:none;overflow:visible}
   nav.main a,nav.main summary{padding:11px 10px;font-size:1rem;border-radius:8px}
   nav.main details.coord{margin-left:0}
   nav.main .menu{position:static;box-shadow:none;border:0;border-left:3px solid var(--line);border-radius:0;margin:0 0 4px 10px;padding:0 0 0 4px;min-width:0;background:transparent}
@@ -2757,7 +2759,7 @@ document.addEventListener("click",async e=>{
   const mv=e.target.closest("[data-mview]");if(mv){F.mview=mv.dataset.mview;render();return}
   const tt=e.target.closest("[data-tt]");if(tt){const v=tt.dataset.tt;if(!v)F.turmas=[];else F.turmas=F.turmas.includes(v)?F.turmas.filter(x=>x!==v):[...F.turmas,v];render();return}
   const al=e.target.closest("[data-al]");if(al){F.al=al.dataset.al;render();return}
-  if(e.target.closest("#navbtn")){const o=$("#nav").classList.toggle("open");$("#navbtn").setAttribute("aria-expanded",String(o));return}
+  if(e.target.closest("#navbtn")){const o=$("#nav").classList.toggle("open");document.body.classList.toggle("menu-aberto",o);$("#navbtn").setAttribute("aria-expanded",String(o));if(o)window.scrollTo(0,0);return}
   if(!e.target.closest("nav.main details")&&!matchMedia("(max-width:860px)").matches)document.querySelectorAll("nav.main details[open]").forEach(d=>d.open=false);
   const te=e.target.closest("[data-te]");if(te){F.te=te.dataset.te;render();return}
   const it=e.target.closest("[data-ini]");if(it){F.ini=it.dataset.ini;render();return}
@@ -2893,7 +2895,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset.membro){await put("membros/"+t.dataset.membro,{papel:t.value},"update");toast("Perfil atualizado.")}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#modal").innerHTML)closeModal()});
-window.addEventListener("hashchange",()=>{$("#nav").classList.remove("open");$("#navbtn").setAttribute("aria-expanded","false");F.q="";F.tipo="";F.tema="";closeModal();render();window.scrollTo(0,0)});
+window.addEventListener("hashchange",()=>{$("#nav").classList.remove("open");document.body.classList.remove("menu-aberto");$("#navbtn").setAttribute("aria-expanded","false");F.q="";F.tipo="";F.tema="";closeModal();render();window.scrollTo(0,0)});
 
 render();boot();
 })();
