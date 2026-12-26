@@ -508,7 +508,7 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
   const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
   const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("");
   let uid=LS.get("mms-uid");if(!uid){uid="p_"+rid();LS.set("mms-uid",uid)}
-  const AUTH=()=>({uid,admin:LS.get("mms-admin")||"",codigo:LS.get("mms-codigo")||""});
+  const AUTH=()=>({uid,admin:LS.get("mms-admin")||"",codigo:LS.get("mms-codigo")||"",acesso:LS.get("mms-acesso")||""});let INSC=null;
   const GAS=!!(window.google&&google.script&&google.script.run);
   const API="https:"+"/\/script.google.com/macros/s/AKfycbw8O6GLr4fM5mVystE3vlzdv6PgW0fGI-i06alpKoSHiFAuHVlymLOmUmaFmKhcUTbSTw/exec";
   const call=(fn,...args)=>GAS?new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)}):
@@ -518,7 +518,7 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
   const snapD=p=>{const [c,i]=p.split("/");const d=(C[c]||[]).find(x=>x.id===i);return{exists:!!d,id:i,data:()=>{if(!d)return undefined;const {id,...r}=d;return r}}};
   function fire(){Object.keys(LIST).forEach(c=>LIST[c].forEach(cb=>{try{cb(snapC(c))}catch(e){}}));Object.keys(DOCL).forEach(p=>DOCL[p].forEach(cb=>{try{cb(snapD(p))}catch(e){}}))}
   let loading=null,INFO={},CRED={pessoas:[],anonimos:0},USO=[],ESCID="";
-  function load(){if(loading)return loading;loading=call("carregar",AUTH()).then(s=>{const o=JSON.parse(s);if(o.__auth){const a=o.__auth;ESCID=a.escolaId||"";if(!a.bloqueado){if(LS.get("mms-admin")&&!a.admin)LS.set("mms-admin",null);if(LS.get("mms-codigo")&&!a.admin&&!a.escola)LS.set("mms-codigo",null)}delete o.__auth}if(o.__info){INFO=o.__info;delete o.__info}if(o.__creditos){CRED=o.__creditos;delete o.__creditos}if(o.__uso){USO=o.__uso;delete o.__uso}Object.keys(o).forEach(c=>C[c]=o[c]);loaded=true;loading=null;fire()}).catch(e=>{loading=null;throw e});return loading}
+  function load(){if(loading)return loading;loading=call("carregar",AUTH()).then(s=>{const o=JSON.parse(s);if(o.__auth){const a=o.__auth;ESCID=a.escolaId||"";if(!a.bloqueado){if(LS.get("mms-admin")&&!a.admin)LS.set("mms-admin",null);if(LS.get("mms-codigo")&&!a.admin&&!a.escola)LS.set("mms-codigo",null);if(a.acesso===false&&LS.get("mms-acesso"))LS.set("mms-acesso",null)}INSC=a.inscricao||null;delete o.__auth}if(o.__info){INFO=o.__info;delete o.__info}if(o.__creditos){CRED=o.__creditos;delete o.__creditos}if(o.__uso){USO=o.__uso;delete o.__uso}Object.keys(o).forEach(c=>C[c]=o[c]);loaded=true;loading=null;fire()}).catch(e=>{loading=null;throw e});return loading}
   setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".modal"))load().catch(()=>{})},90000);
   function local(path,data,mode){const [c,i]=path.split("/");C[c]=C[c]||[];const k=C[c].findIndex(x=>x.id===i);
     if(mode==="delete"){if(k>=0)C[c].splice(k,1);return}
@@ -556,7 +556,7 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
   const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return{status:"saved"}}};
   window.__mms={uid,AUTH,call,LS,load,setAdmin:v=>LS.set("mms-admin",v),setCodigo:v=>LS.set("mms-codigo",v),setNome:v=>LS.set("mms-nome",v),
     portalUrl:async()=>{if(!GAS)return location.origin+location.pathname.replace(/index\.html$/,"");try{return await call("urlPortal")}catch(e){return "(link do portal)"}},
-    info:()=>INFO,creditos:()=>CRED,usos:()=>USO,escolaId:()=>ESCID,
+    info:()=>INFO,creditos:()=>CRED,usos:()=>USO,escolaId:()=>ESCID,acesso:()=>!!(LS.get("mms-admin")||LS.get("mms-codigo")||LS.get("mms-acesso")),inscricao:()=>INSC,setAcesso:v=>LS.set("mms-acesso",v),
     uso:k=>{try{if(LS.get("mms-admin"))return;const s="mms-uso:"+k;if(sessionStorage.getItem(s))return;sessionStorage.setItem(s,"1");call("registarUso",{k,auth:AUTH()}).catch(()=>{})}catch(e){}},
     blobUrl:id=>"https:/\/lh3.googleusercontent.com/d/"+id,
     getFile:async id=>{const r=JSON.parse(await call("obterFicheiro",{id,auth:AUTH()}));const bin=atob(r.b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:r.mime})}};
@@ -744,7 +744,7 @@ function render(){
   const ae=document.activeElement, aid=ae&&ae.id, sel=ae&&("selectionStart" in ae)?[ae.selectionStart,ae.selectionEnd]:null;
   renderNav();
   const r=route(); let html="";
-  if(r.startsWith("ficha-")){html=vFicha(r.slice(6));if(dbState==="ok"&&byId("manual",r.slice(6)))__mms.uso("ficha:"+r.slice(6)+":ver")}
+  if(r.startsWith("ficha-")){html=vFicha(r.slice(6));if(dbState==="ok"&&byId("manual",r.slice(6)))temAcesso()&&__mms.uso("ficha:"+r.slice(6)+":ver")}
   else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
   $("#main").innerHTML=statusLine()+html;hydrateImgs($("#main"));
   if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
@@ -782,7 +782,7 @@ function vInicio(){
       <div class="actions" style="margin-top:16px">
         <button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button> <a class="btn ghost" href="#comecar">Começar a horta do zero\x3c/a>
       \x3c/div>
-      <p class="mais-links">Ou <a href="#manual">abra o manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>. <a href="#ajuda"><b>Ver como se faz (vídeo)\x3c/b>\x3c/a>\x3c/p>
+      <p class="mais-links">Ou <a href="#manual">conheça as fichas do manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>. <a href="#ajuda"><b>Ver como se faz (vídeo)\x3c/b>\x3c/a>\x3c/p>
     \x3c/div>
     <figure class="hero-foto"><img src="${HERO_FOTO}" alt="Mãos de crianças à volta de tabuleiros de sementeira, com etiquetas de alfaces e espinafres">${ficha(26)?`<figcaption><a href="#ficha-${fid(26)}">Ficha 26 · Sementeiras em alvéolos\x3c/a>\x3c/figcaption>`:""}\x3c/figure>
   \x3c/section>`}
@@ -855,6 +855,7 @@ function parceriasInicio(){
 
 function welcome(){
   if(!ME.id||!db||dbState!=="ok"||ME.isOwner||(MEMBRO()&&__mms.LS.get("mms-codigo")))return"";
+  if(__mms.acesso())return `<section class="welcome"><h3>Já pode abrir o manual e os recursos.\x3c/h3><p>Para registar atividades falta só o código da escola. Está no e-mail da inscrição ou com um colega que já use o portal.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escrever o código\x3c/button><a class="btn ghost" href="#manual">Abrir o manual\x3c/a>\x3c/div>\x3c/section>`;
   return `<section class="welcome"><h3>Bem-vindo à rede. Diga-nos quem é.\x3c/h3><p>O perfil e a escola servem para associar os seus registos e evidências à escola certa.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escolher perfil e escola\x3c/button><button class="btn ghost" data-act="inscricao">A minha escola ou turma ainda não está na rede\x3c/button>\x3c/div>\x3c/section>`;
 }
 function rowAct(a){
@@ -891,8 +892,16 @@ function vCurriculo(){
     return head+`<section class="panel curr"><h4>${esc(d)}\x3c/h4><div class="tablewrap"><table><thead><tr><th>Aprendizagem essencial\x3c/th><th>Ficha\x3c/th>\x3c/tr>\x3c/thead><tbody>${Object.values(g[k]).sort((x,y)=>x.fs[0].n-y.fs[0].n).map(o=>`<tr><td>${esc(o.it)}\x3c/td><td>${o.fs.sort((x,y)=>x.n-y.n).map(f=>`<a class="curr-f" href="#ficha-${f.id}"><b>Ficha ${f.n}\x3c/b> ${esc(f.titulo)}${f.pagina?` <span class="muted">· p. ${f.pagina}\x3c/span>`:""}\x3c/a>`).join("")}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>\x3c/section>`}).join("")
   :`<div class="empty"><b>Nenhuma aprendizagem com estes filtros.\x3c/b>\x3c/div>`}`;
 }
+const temAcesso=()=>isAdmin()||__mms.acesso();
+const avisoPorta=t=>temAcesso()?"":`<section class="welcome"><h3>${t}\x3c/h3><p>Esta é a lista completa. A inscrição da escola ou turma é gratuita e dá acesso imediato.\x3c/p><div class="actions"><button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button class="btn ghost" data-act="perfil">Já tenho o código\x3c/button>\x3c/div>\x3c/section>`;
+function porta(tit,txt){return `<section class="ganha" aria-label="Inscrição"><p class="eyebrow">Só para escolas inscritas\x3c/p><h2>${tit}\x3c/h2><p style="margin:8px 0 0">${txt}\x3c/p><div class="actions" style="margin-top:14px"><button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button class="btn ghost" data-act="perfil">Já tenho o código da escola\x3c/button>\x3c/div><p class="small muted" style="margin-top:10px">É gratuito e demora cerca de um minuto. Fica logo com acesso.\x3c/p>\x3c/section>`}
+function fichaFechada(f){return `<p class="small"><a href="#manual">← Manual\x3c/a>\x3c/p>
+  <section class="ficha-head ${TEMAS[f.tema]||""}"><span class="big">${f.n}\x3c/span><div><p class="eyebrow">Ficha ${f.n}\x3c/p><h2 style="margin-top:4px">${esc(f.titulo)}\x3c/h2>
+    <div class="chips" style="margin-top:10px"><span class="tag">${esc(f.tema||"")}\x3c/span><span class="tag">${anosTxt(f.anos)}\x3c/span>${f.pre?`<span class="tag ok">Pré-escolar (com adaptação)\x3c/span>`:""}${(f.meses||[]).map(m=>`<span class="tag">${esc((MONTHS.find(x=>x.k===m)||{}).name||m)}\x3c/span>`).join("")}\x3c/div>\x3c/div>\x3c/section>
+  ${f.resumo?`<p class="lead" style="margin:16px 0">${esc(f.resumo)}\x3c/p>`:""}
+  ${porta("Inscreva-se para abrir esta ficha","A ficha completa traz o passo a passo, os materiais, as Aprendizagens Essenciais, as orientações para a inclusão e a avaliação, em PDF e em versão editável.")}`}
 function vManual(){
-  if(F.mview==="curr")return vCurriculo();
+  if(F.mview==="curr")return temAcesso()?vCurriculo():`<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2>\x3c/div>\x3c/div>${mTabs()}${porta("Inscreva-se para procurar pelo currículo","Escolha o ano e a disciplina e veja que atividades trabalham cada aprendizagem essencial.")}`;
   const temas=[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort();
   const q=F.q.trim().toLowerCase();
   let list=S.manual.slice().sort((a,b)=>a.n-b.n).filter(f=>{
@@ -904,6 +913,7 @@ function vManual(){
     return true});
   return `<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2><p>As ${S.manual.length||28} fichas do manual do 1.º Ciclo, com enquadramento curricular, orientações para a inclusão, avaliação e tudo o que as escolas foram acrescentando. Cada alteração gera uma nova versão e as anteriores ficam arquivadas.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn ghost" data-act="nova-sugestao" data-tipo="Adaptação">Propor adaptação de uma atividade\x3c/button><button class="btn ghost" data-act="nova-proposta">Propor nova atividade\x3c/button>\x3c/div>\x3c/div>
+  ${avisoPorta("Inscreva-se para abrir as fichas")}
   ${mTabs()}
   <div class="filters">
     <input type="search" id="f-q" placeholder="Pesquisar: compostagem, açúcar, sementeira…" value="${esc(F.q)}" aria-label="Pesquisar fichas">
@@ -929,6 +939,7 @@ function anosTxt(a){a=a||[];return a.length===4?"1.º ao 4.º ano":a.map(x=>x+".
 function vFicha(id){
   const f=byId("manual",id);
   if(!f)return S.manual.length?`<div class="empty">Esta ficha não existe. <a href="#manual">Voltar ao manual\x3c/a>\x3c/div>`:emptyManual();
+  if(!temAcesso())return fichaFechada(f);
   const n=f.n;
   const impl=S.atividades.filter(a=>a.ficha===n).sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   const ev=EV().filter(e=>e.ficha===n);
@@ -1092,7 +1103,7 @@ function vEvidencias(){
   return `<div class="view-head"><div><p class="eyebrow">O que fica de cada atividade\x3c/p><h2>Evidências\x3c/h2><p>Fotografias, vídeos, trabalhos dos alunos, cartazes e relatórios, ligados à escola, à ficha, ao professor e ao ano letivo. Deixam de se perder em e-mails e telemóveis e entram nos relatórios.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>\x3c/div>
   <div class="filters">${escSelect()}<select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_EV.map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>\x3c/div>
-  ${E.length?`<div class="gallery">${E.map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))} · ${fmtShort(e.criado)}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isCoord()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`
+  ${E.length?`<div class="gallery">${E.map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))} · ${fmtShort(e.criado)}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isAdmin()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`
   :`<div class="empty"><b>Ainda não há evidências.\x3c/b>Depois de uma atividade, junte as fotografias ou os trabalhos da turma. Antes de partilhar imagens de alunos, confirme que tem a autorização dos encarregados de educação.<button class="btn sm" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>`}`;
 }
 
@@ -1116,6 +1127,7 @@ function vRecursos(){
   const temas=[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort();
   return `<div class="view-head"><div><p class="eyebrow">Anexos e materiais de apoio\x3c/p><h2>Recursos adicionais\x3c/h2><p>Anexos do manual, jogos, apresentações, vídeos e materiais criados pelas escolas. Pesquise por tema, tipo, ficha ou palavra-chave.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="novo-recurso">Partilhar recurso\x3c/button>\x3c/div>\x3c/div>
+  ${avisoPorta("Inscreva-se para abrir os recursos")}
   <div class="filters"><input type="search" id="f-q" placeholder="Pesquisar recursos…" value="${esc(F.q)}" aria-label="Pesquisar recursos">
     <select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_REC.filter(t=>S.recursos.some(r=>r.tipo===t&&!(t==="Ficha"&&r.origem==="Manual"))).map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
@@ -1123,7 +1135,7 @@ function vRecursos(){
   ${R.length?`<div class="grid g-3">${R.sort((a,b)=>a.titulo.localeCompare(b.titulo)).map(r=>`<div class="pcard"><div class="top-row"><strong style="font-family:var(--font-display);font-weight:600">${esc(r.titulo)}\x3c/strong><span class="tag ${r.estado==="Proposto"?"wait":"ok"}">${esc(r.estado||"Aprovado")}\x3c/span>\x3c/div>
       <div class="chips"><span class="tag">${esc(r.tipo)}\x3c/span>${(r.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}">Ficha ${n}\x3c/a>`).join("")}\x3c/div>
       ${r.descricao?`<p class="small">${esc(r.descricao)}\x3c/p>`:""}<p class="small muted">${esc(r.fonte||nm(r.autor))}\x3c/p>
-      <div class="actions">${r.conteudo?`<button class="btn sm" data-act="ler-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:ver">Ler o anexo\x3c/button>`:""}${r.link?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" data-uso="recurso:${r.id}:desc">${/youtu/.test(r.link)?"Ver vídeo":/vercel\.app/.test(r.link)?"Abrir jogo":"Abrir"} ↗\x3c/a>`:""}${r.asset?`<button class="btn sm ghost" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="${esc(r.mime||"")}">${r.tipo==="Anexo do manual"?"Páginas do manual (PDF)":r.mime==="application/pdf"?"Descarregar PDF":"Descarregar ficheiro"}\x3c/button>`:""}${!r.conteudo&&!r.link&&!r.asset&&r.origem==="Manual"?`<span class="small muted">Nos anexos do manual\x3c/span>`:""}${isAdmin()&&r.estado==="Proposto"?`<button class="btn sm green" data-act="aprovar-rec" data-id="${r.id}">Aprovar\x3c/button>`:""}\x3c/div>\x3c/div>`).join("")}\x3c/div>`
+      <div class="actions">${!temAcesso()?`<button class="btn sm" data-act="inscricao">Inscrever para abrir\x3c/button>\x3c/div>\x3c/div>`:`${r.conteudo?`<button class="btn sm" data-act="ler-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:ver">Ler o anexo\x3c/button>`:""}${r.link?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" data-uso="recurso:${r.id}:desc">${/youtu/.test(r.link)?"Ver vídeo":/vercel\.app/.test(r.link)?"Abrir jogo":"Abrir"} ↗\x3c/a>`:""}${r.asset?`<button class="btn sm ghost" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="${esc(r.mime||"")}">${r.tipo==="Anexo do manual"?"Páginas do manual (PDF)":r.mime==="application/pdf"?"Descarregar PDF":"Descarregar ficheiro"}\x3c/button>`:""}${!r.conteudo&&!r.link&&!r.asset&&r.origem==="Manual"?`<span class="small muted">Nos anexos do manual\x3c/span>`:""}${isAdmin()&&r.estado==="Proposto"?`<button class="btn sm green" data-act="aprovar-rec" data-id="${r.id}">Aprovar\x3c/button>`:""}\x3c/div>\x3c/div>`}`).join("")}\x3c/div>`
   :`<div class="empty"><b>Nenhum recurso encontrado.\x3c/b>Experimente outra palavra ou partilhe o primeiro recurso deste tipo.\x3c/div>`}`;
 }
 
@@ -1159,7 +1171,7 @@ function sugCard(s){
   return `<div class="card"><div class="meta"><span class="tag">${esc(s.tipo)}\x3c/span>${f?`<a class="tag info" href="#ficha-${f.id}">Ficha ${f.n}\x3c/a>`:""}\x3c/div><p>${esc(s.texto)}\x3c/p>
     <div class="meta"><span>${esc(s.autorNome||nm(s.autor))}\x3c/span><span>${esc(escNome(s.escola))}\x3c/span><span>${fmtShort(s.criado)}\x3c/span>\x3c/div>${s.asset?`<button class="linkbtn small" data-act="abrir-asset" data-asset="${esc(s.asset)}" data-nome="Anexo_sugestao" data-mime="${esc(s.mime||"")}">Descarregar anexo\x3c/button>`:s.link?`<a class="small" href="${esc(s.link)}" target="_blank" rel="noopener">Ver anexo ↗\x3c/a>`:""}
     ${s.resposta?`<p class="small quote">${esc(s.resposta)}\x3c/p>`:""}${s.versao?`<span class="small muted">Integrada na versão ${s.versao}\x3c/span>`:""}
-    ${isCoord()&&s.estado!=="Integrada"?`<div class="actions"><button class="btn sm ghost" data-act="analisar-sug" data-id="${s.id}">Analisar\x3c/button>\x3c/div>`:""}\x3c/div>`;
+    ${isAdmin()&&s.estado!=="Integrada"?`<div class="actions"><button class="btn sm ghost" data-act="analisar-sug" data-id="${s.id}">Analisar\x3c/button>\x3c/div>`:""}\x3c/div>`;
 }
 
  
@@ -1239,20 +1251,22 @@ function usoDados(){
   const R2=L.filter(x=>x.tipo==="recurso").map(x=>({...x,nome:(byId("recursos",x.id)||{}).titulo||"(recurso entretanto apagado)"}));
   const tot=(a,k)=>sum(a,x=>x[k]);
   const desde=L.map(x=>x.desde).filter(Boolean).sort()[0]||"";
-  return{F2,R2,desde,fVer:tot(F2,"ver"),fDesc:tot(F2,"desc"),rUso:tot(R2,"ver")+tot(R2,"desc"),anon:tot(L,"verAnon")+tot(L,"descAnon"),total:tot(L,"ver")+tot(L,"desc"),mes:tot(L,"mVer")+tot(L,"mDesc")};
+  const EU={};U.forEach(u=>Object.entries(u.escolas||{}).forEach(([e,n])=>{EU[e]=(EU[e]||0)+(+n||0)}));
+  return{porEsc:Object.entries(EU).sort((a,b)=>b[1]-a[1]),F2,R2,desde,fVer:tot(F2,"ver"),fDesc:tot(F2,"desc"),rUso:tot(R2,"ver")+tot(R2,"desc"),anon:tot(L,"verAnon")+tot(L,"descAnon"),total:tot(L,"ver")+tot(L,"desc"),mes:tot(L,"mVer")+tot(L,"mDesc")};
 }
 function usoSection(){
   if(!isAdmin())return"";
   const D=usoDados();
-  const tab=(rows,c1)=>`<div class="tablewrap"><table><thead><tr><th>${c1}\x3c/th><th class="n">Consultas\x3c/th><th class="n">Descarregamentos\x3c/th><th class="n">Sem código de escola\x3c/th><th class="n">Este mês\x3c/th>\x3c/tr>\x3c/thead><tbody>${rows.sort((a,b)=>(b.ver+b.desc)-(a.ver+a.desc)).map(x=>`<tr><td>${esc(x.nome)}\x3c/td><td class="n">${x.ver}\x3c/td><td class="n">${x.desc}\x3c/td><td class="n">${x.verAnon+x.descAnon}\x3c/td><td class="n">${x.mVer+x.mDesc}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`;
+  const tab=(rows,c1)=>`<div class="tablewrap"><table><thead><tr><th>${c1}\x3c/th><th class="n">Consultas\x3c/th><th class="n">Descarregamentos\x3c/th><th class="n">Sem inscrição\x3c/th><th class="n">Este mês\x3c/th>\x3c/tr>\x3c/thead><tbody>${rows.sort((a,b)=>(b.ver+b.desc)-(a.ver+a.desc)).map(x=>`<tr><td>${esc(x.nome)}\x3c/td><td class="n">${x.ver}\x3c/td><td class="n">${x.desc}\x3c/td><td class="n">${x.verAnon+x.descAnon}\x3c/td><td class="n">${x.mVer+x.mDesc}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`;
   return `<section class="panel"><h3>Utilização do manual e dos recursos\x3c/h3>
-    <p class="small muted" style="margin:4px 0 10px">Quantas vezes cada ficha e cada recurso foi consultado ou descarregado, incluindo por escolas que não se inscreveram. A contagem é anónima, conta uma vez por visita e não inclui a coordenação. Diz respeito a toda a rede, não ao âmbito escolhido em cima.${D.desde?` Contagem iniciada a ${fmtD(D.desde)}.`:""}\x3c/p>
+    <p class="small muted" style="margin:4px 0 10px">Quantas vezes cada ficha e cada recurso foi consultado ou descarregado, e por que escolas. Regista a escola, nunca o nome da pessoa. Conta uma vez por visita e não inclui a coordenação. Diz respeito a toda a rede, não ao âmbito escolhido em cima.${D.desde?` Contagem iniciada a ${fmtD(D.desde)}.`:""}\x3c/p>
     ${D.total?`<div class="kpis" style="margin-bottom:12px">
       <div class="kpi"><span>Consultas de fichas\x3c/span><b>${D.fVer}\x3c/b>\x3c/div>
       <div class="kpi"><span>Descarregamentos de fichas\x3c/span><b>${D.fDesc}\x3c/b><small>PDF ou versão editável\x3c/small>\x3c/div>
       <div class="kpi"><span>Utilizações de recursos\x3c/span><b>${D.rUso}\x3c/b><small>lidos, abertos ou descarregados\x3c/small>\x3c/div>
-      <div class="kpi"><span>Por quem não tem código de escola\x3c/span><b>${pct(D.anon,D.total)}%\x3c/b><small>${D.anon} de ${D.total}\x3c/small>\x3c/div>
+      <div class="kpi"><span>Antes de a inscrição ser precisa\x3c/span><b>${pct(D.anon,D.total)}%\x3c/b><small>${D.anon} de ${D.total}\x3c/small>\x3c/div>
       <div class="kpi"><span>Este mês\x3c/span><b>${D.mes}\x3c/b>\x3c/div>\x3c/div>
+      ${D.porEsc.length?`<h4 style="margin:8px 0 6px">Quem usa\x3c/h4><div class="tablewrap"><table><thead><tr><th>Escola\x3c/th><th class="n">Utilizações\x3c/th>\x3c/tr>\x3c/thead><tbody>${D.porEsc.map(([e,n])=>`<tr><td>${esc(escNome(e))}\x3c/td><td class="n">${n}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`:""}
       ${D.F2.length?`<h4 style="margin:8px 0 6px">Fichas\x3c/h4>${tab(D.F2,"Ficha")}`:""}
       ${D.R2.length?`<h4 style="margin:14px 0 6px">Recursos\x3c/h4>${tab(D.R2,"Recurso")}`:""}
       ${downloads?`<div class="actions" style="margin-top:10px"><button class="btn sm ghost" data-act="csv-uso">Exportar para Excel\x3c/button>\x3c/div>`:""}`
@@ -1262,7 +1276,7 @@ function usoSection(){
 function usoTexto(){
   if(!isAdmin()||F.rep!=="global")return"";
   const D=usoDados();if(!D.total)return"";
-  return `\n\nUtilização do portal${D.desde?" desde "+fmtD(D.desde):""}: as fichas do manual foram consultadas ${D.fVer} ${D.fVer===1?"vez":"vezes"} e descarregadas ${D.fDesc} ${D.fDesc===1?"vez":"vezes"}; os recursos adicionais tiveram ${D.rUso} ${D.rUso===1?"utilização":"utilizações"}. ${pct(D.anon,D.total)}% destas utilizações foram feitas por pessoas sem código de escola, ou seja, fora das escolas inscritas.`;
+  return `\n\nUtilização do portal${D.desde?" desde "+fmtD(D.desde):""}: as fichas do manual foram consultadas ${D.fVer} ${D.fVer===1?"vez":"vezes"} e descarregadas ${D.fDesc} ${D.fDesc===1?"vez":"vezes"}; os recursos adicionais tiveram ${D.rUso} ${D.rUso===1?"utilização":"utilizações"}. ${pct(D.anon,D.total)}% destas utilizações foram feitas por pessoas sem inscrição.`;
 }
 function csvUso(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const D=usoDados();
   const rows=[...D.F2.map(x=>["Ficha",x.nome,x.ver,x.desc,x.verAnon+x.descAnon,x.mVer+x.mDesc]),...D.R2.map(x=>["Recurso",x.nome,x.ver,x.desc,x.verAnon+x.descAnon,x.mVer+x.mDesc])];
@@ -1280,7 +1294,7 @@ const GUIA=[
  {t:"Registar e partilhar",d:"Registe cada atividade realizada, junte fotografias e trabalhos (sem crianças identificáveis) e diga o que funcionou e o que mudaria. É assim que o manual melhora para a escola seguinte.",link:["atividades","Atividades e registos"]}
 ];
 function vAjuda(){const B="https:"+"/\/portalmms.vercel.app/ajuda/";
-  return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como consultar o manual e os recursos, inscrever a escola, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
+  return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como inscrever a escola, abrir o manual e os recursos, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
   <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
   <p class="small muted" style="margin-top:10px">Se ficar com dúvidas, escreva para <a href="mailto:mercadomaodesemear@gmail.com">mercadomaodesemear@gmail.com\x3c/a>.\x3c/p>`}
 function vComecar(){
@@ -1369,12 +1383,13 @@ function formRecusarEv(ev){
   });
   const ok=$("#m-ok");if(ok)ok.textContent="Recusar e apagar o ficheiro";
 }
-const semCodigo=()=>!isAdmin()&&!__mms.LS.get("mms-codigo");
+const semCodigo=()=>!isAdmin()&&!__mms.LS.get("mms-codigo")&&!__mms.LS.get("mms-acesso");
 function ganhaInscricao(){
   if(!semCodigo()||dbState!=="ok")return"";
   return `<section class="ganha" aria-labelledby="ganha-t">
-    <p class="eyebrow">Usar é livre. Inscrever dá mais.\x3c/p><h2 id="ganha-t">O que ganha a escola ao inscrever-se\x3c/h2>
+    <p class="eyebrow">Inscrição gratuita, com acesso imediato\x3c/p><h2 id="ganha-t">O que ganha a escola ao inscrever-se\x3c/h2>
     <div class="tres">
+      <div><b>O manual e todos os recursos\x3c/b><p>As fichas completas, os anexos, os jogos, os vídeos e os guias, para abrir e descarregar.\x3c/p>\x3c/div>
       <div><b>Um relatório sempre pronto\x3c/b><p>Atividades realizadas, turmas e alunos abrangidos e áreas de saúde trabalhadas. Com o código da escola, os professores abrem-no e descarregam-no quando quiserem, para entregar à direção ou juntar ao Plano Anual de Atividades.\x3c/p>\x3c/div>
       <div><b>Um lugar entre os co-autores\x3c/b><p>As sugestões e as atividades propostas pela escola, quando integradas no manual, ficam com o nome de quem contribuiu.\x3c/p>\x3c/div>
     \x3c/div>
@@ -1675,11 +1690,11 @@ function vRelatorios(){
 function vRede(){
   if(!isCoord())return`<div class="empty">Esta área é da coordenação.\x3c/div>`;
   return `<div class="view-head"><div><p class="eyebrow">Gestão\x3c/p><h2>Escolas, turmas e pessoas\x3c/h2><p>Escolas aderentes, turmas com o número de alunos (que alimenta todas as contagens) e os perfis de quem participa.\x3c/p>\x3c/div>
-    <div class="actions"><button class="btn ghost" data-act="inscricao">Pedido de inscrição\x3c/button>${isAdmin()?`<button class="btn ghost" data-act="nova-escola">Nova escola\x3c/button>`:""}<button class="btn green" data-act="nova-turma">Nova turma\x3c/button>\x3c/div>\x3c/div>
+    <div class="actions"><button class="btn ghost" data-act="inscricao">Inscrever escola ou turma\x3c/button>${isAdmin()?`<button class="btn ghost" data-act="nova-escola">Nova escola\x3c/button>`:""}<button class="btn green" data-act="nova-turma">Nova turma\x3c/button>\x3c/div>\x3c/div>
   ${pedidosSection()}
   <section class="grid g-2">${S.escolas.map(e=>{const T=S.turmas.filter(t=>t.escola===e.id).sort((a,b)=>a.nome.localeCompare(b.nome));return`<div class="panel"><div class="view-head"><div><h3>${esc(e.nome)}\x3c/h3><p class="small">${esc(e.agrupamento||"")} · ${esc(e.freguesia||"")} · adesão ${esc(e.adesao||"")}\x3c/p>${e.nota?`<p class="small"><span class="tag wait">${esc(e.nota)}\x3c/span>\x3c/p>`:""}\x3c/div>${isAdmin()?`<button class="btn sm ghost" data-act="editar-escola" data-id="${e.id}">Editar\x3c/button>`:""}\x3c/div>
     <div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Turma\x3c/th><th>Ano\x3c/th><th>Ciclo\x3c/th><th class="n">Alunos\x3c/th><th>\x3c/th>\x3c/tr>\x3c/thead><tbody>${T.map(t=>`<tr><td><b>${esc(t.nome)}\x3c/b>\x3c/td><td>${esc(t.nivel||"")}\x3c/td><td>${esc(t.ciclo||(String(t.nivel||"").startsWith("Pré")?"Pré-escolar":"1.º Ciclo"))}\x3c/td><td class="n">${t.alunos}\x3c/td><td class="n"><button class="linkbtn small" data-act="editar-turma" data-id="${t.id}">editar\x3c/button>\x3c/td>\x3c/tr>`).join("")}<tr><td><b>Total\x3c/b>\x3c/td><td>\x3c/td><td>\x3c/td><td class="n"><b>${sum(T,t=>t.alunos)}\x3c/b>\x3c/td><td>\x3c/td>\x3c/tr>\x3c/tbody>\x3c/table>\x3c/div>\x3c/div>`}).join("")}\x3c/section>
-  <section class="panel"><h3>Pessoas\x3c/h3><p class="small muted" style="margin:4px 0 10px">Para alguém registar atividades, partilhe o portal por e-mail com acesso de edição. Na primeira visita, a pessoa escolhe o perfil e a escola; aqui pode corrigir.\x3c/p>
+  <section class="panel"><h3>Pessoas\x3c/h3><p class="small muted" style="margin:4px 0 10px">Para registar atividades basta o código da escola. Aqui pode corrigir o perfil de cada pessoa.\x3c/p>
     ${S.membros.length?`<div class="tablewrap"><table><thead><tr><th>Pessoa\x3c/th><th>Perfil\x3c/th><th>Escola\x3c/th><th>Desde\x3c/th>\x3c/tr>\x3c/thead><tbody>${S.membros.map(m=>`<tr><td>${esc(nm(m.id))}\x3c/td><td>${isAdmin()?`<select data-membro="${m.id}" aria-label="Perfil">${Object.entries(PAPEIS).map(([k,l])=>`<option value="${k}" ${m.papel===k?"selected":""}>${l}\x3c/option>`).join("")}\x3c/select>`:esc(PAPEIS[m.papel]||m.papel)}\x3c/td><td>${esc(escNome(m.escola))}\x3c/td><td class="num">${fmtShort(m.desde)}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`:`<p class="muted small">Ainda ninguém escolheu perfil.\x3c/p>`}\x3c/section>`;
 }
 
@@ -1700,8 +1715,8 @@ const sel=(n,opts,v,blank)=>`<select id="i-${n}" name="${n}">${blank!=null?`<opt
 const checks=(n,opts,vals)=>`<div class="checks">${opts.map(o=>{const[k,l]=Array.isArray(o)?o:[o,o];return`<label><input type="checkbox" name="${n}" value="${esc(k)}" ${(vals||[]).includes(k)?"checked":""}>${esc(l)}\x3c/label>`}).join("")}\x3c/div>`;
 const fichaOpts=()=>S.manual.slice().sort((a,b)=>a.n-b.n).map(f=>[f.n,`Ficha ${f.n} — ${f.titulo}`]);
 const lines=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
-function needDb(aberto){if(!db||!ME.id){toast("O portal ainda está a carregar. Tente outra vez daqui a pouco.",1);return false}if(!aberto&&!ME.isOwner&&!__mms.LS.get("mms-codigo")){toast("Antes de registar, escreva o código da sua escola em «O seu perfil».",1);formPerfil();return false}if(!canWrite){toast("Tem acesso só de leitura. Peça à coordenação acesso de edição.",1);return false}return true}
-const myEsc=()=>MEMBRO()?.escola||F.esc||(S.escolas[0]||{}).id||"";
+function needDb(aberto){if(!db||!ME.id){toast("O portal ainda está a carregar. Tente outra vez daqui a pouco.",1);return false}if(!aberto&&!ME.isOwner&&!__mms.LS.get("mms-codigo")){if(__mms.acesso()){toast("Para registar, escreva o código da sua escola.",1);formPerfil()}else{toast("Para registar, inscreva primeiro a sua escola ou turma.",1);formInscricao()}return false}if(!canWrite){toast("Tem acesso só de leitura. Peça à coordenação acesso de edição.",1);return false}return true}
+const myEsc=()=>(!ME.isOwner&&__mms.escolaId())||MEMBRO()?.escola||F.esc||(S.escolas[0]||{}).id||"";
 
 function formAtividade(a,preFicha){
   a=a||{ficha:preFicha?+preFicha:"",escola:myEsc(),estado:"Planeada",data:today(),turmas:[],local:[],dinamizacao:[],parceiros:[]};
@@ -1997,16 +2012,16 @@ function formPerfil(){
   openModal("O seu perfil na rede",`
    ${fld("O seu nome",inp("nome",m.nome||__mms.LS.get("mms-nome")||"","text",'placeholder="Ex.: Prof.ª Ana Silva"'),true)}
    ${fld("Perfil",sel("papel",[["professor","Professor"],["coordenador","Coordenador de escola"],["parceiro","Parceiro"]],m.papel||"professor"))}
-   ${fld("Escola",sel("escola",S.escolas.map(e=>[e.id,e.nome]),m.escola||"","Não estou numa escola (parceiro)"))}
-   ${fld("Código da escola",inp("codigo",__mms.LS.get("mms-codigo")||"","text",'placeholder="Ex.: FANQ-1234" autocomplete="off"'),true,"A coordenação dá este código a cada escola. Fica guardado neste computador.")}
+      ${fld("Código da escola",inp("codigo",__mms.LS.get("mms-codigo")||"","text",'placeholder="Ex.: FANQ-1234" autocomplete="off"'),true,"Está no e-mail da inscrição. Os colegas que já usam o portal também o têm. Fica guardado neste computador.")}
+   ${semCodigo()?`<p class="full small">Ainda não tem código? <button type="button" class="linkbtn small" data-act="inscricao">Inscreva a sua escola ou turma\x3c/button>\x3c/p>`:""}
    <label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="rgpd" value="1" ${m.consentimento?"checked":""} style="margin-top:3px"><span>${esc(TXT_RGPD)}\x3c/span>\x3c/label>
    <label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="creditos" value="1" ${m.creditos?"checked":""} style="margin-top:3px"><span>Quero que o meu nome apareça na página de co-autores quando um contributo meu (atividade, melhoria ou recurso) for aceite no manual.\x3c/span>\x3c/label>
    <div class="full callout"><p class="small"><b>Coordenação?\x3c/b> <button type="button" class="linkbtn small" data-act="entrar-coord">Entrar com a palavra-passe\x3c/button>${ME.isOwner?` · <button type="button" class="linkbtn small" data-act="sair-coord">Sair da coordenação\x3c/button>`:""}\x3c/p>\x3c/div>`,
   async fd=>{const nome=(fd.get("nome")||"").trim();if(!nome)fail("Escreva o seu nome.");if(!fd.get("rgpd"))fail("Para continuar, aceite o tratamento dos dados.");
-    const codigo=(fd.get("codigo")||"").trim();
-    if(!ME.isOwner){if(!codigo)fail("Escreva o código da escola.");const v=JSON.parse(await __mms.call("verificar",{codigo}));if(!v.escola)fail(v.bloqueado?"Demasiadas tentativas erradas. Espere 15 minutos e tente outra vez.":"Este código não corresponde a nenhuma escola. Confirme com a coordenação.");}
+    const codigo=(fd.get("codigo")||"").trim();let escCod="";
+    if(!ME.isOwner){if(!codigo)fail("Escreva o código da escola.");const v=JSON.parse(await __mms.call("verificar",{codigo}));if(!v.escola)fail(v.bloqueado?"Demasiadas tentativas erradas. Espere 15 minutos e tente outra vez.":"Este código não corresponde a nenhuma escola. Confirme-o no e-mail da inscrição ou com um colega.");escCod=v.escola}
     __mms.setCodigo(codigo);__mms.setNome(nome);ME.name=nome;NAMES[ME.id]=nome;
-    await put("membros/"+ME.id,{nome,papel:fd.get("papel"),escola:fd.get("escola")||"",desde:m.desde||now(),consentimento:m.consentimento||now(),creditos:fd.get("creditos")==="1"});toast("Perfil guardado.");__mms.load().catch(()=>{});render()});
+    await put("membros/"+ME.id,{nome,papel:fd.get("papel"),escola:escCod||m.escola||"",desde:m.desde||now(),consentimento:m.consentimento||now(),creditos:fd.get("creditos")==="1"});let tj="";if(codigo&&__mms.LS.get("mms-acesso")){try{tj=JSON.parse(await __mms.call("confirmarInscricao",{auth:__mms.AUTH()})||"{}").turma||""}catch(e){}}toast(tj?`Perfil guardado. A turma ${tj} ficou inscrita.`:"Perfil guardado.");__mms.load().catch(()=>{});render()});
 }
 function formCoord(){
   openModal("Entrar como coordenação",`${fld("Palavra-passe",inp("pass","","password",'autocomplete="current-password"'),true)}${fld("O seu nome",inp("nome",__mms.LS.get("mms-nome")||"","text"),true)}`,
@@ -2206,7 +2221,7 @@ function avisosSection(){
   const A=S.pedidos.filter(p=>p.estado==="Aprovado"&&p.anoLetivo===anoLetivo()).sort((a,b)=>(b.tratado||"").localeCompare(a.tratado||""));
   if(!A.length)return "";
   const por=A.filter(p=>!p.avisado&&p.contactoEmail).length;
-  return `<section class="panel"><h3>Inscrições aprovadas ${por?`<span class="tag wait">${por} por avisar\x3c/span>`:""}\x3c/h3><p class="small muted" style="margin:4px 0 6px">A professora ou o professor só sabe que a inscrição foi aceite quando recebe o aviso com o link e o código da escola.\x3c/p>
+  return `<section class="panel"><h3>Inscrições deste ano letivo ${por?`<span class="tag wait">${por} por avisar\x3c/span>`:""}\x3c/h3><p class="small muted" style="margin:4px 0 6px">As escolas que se inscrevem sozinhas recebem o código por e-mail automaticamente. Se alguma não o recebeu, pode reenviá-lo aqui.\x3c/p>
    <div class="list">${A.slice(0,12).map(p=>`<div class="row">${p.avisado?`<span class="tag ok">Avisada\x3c/span>`:p.contactoEmail?`<span class="tag wait">Por avisar\x3c/span>`:`<span class="tag">Sem e-mail\x3c/span>`}<div><h4>${esc(p.turma)} · ${esc(escNome(p.escolaId)||p.escolaNome||"")}\x3c/h4><div class="meta"><span>${esc(p.contactoNome||"")}${p.contactoEmail?" · "+esc(p.contactoEmail):""}\x3c/span><span>${p.avisado?"aviso a "+fmtShort(p.avisado):"aprovada a "+fmtShort(p.tratado)}\x3c/span>\x3c/div>\x3c/div>
      <div class="actions"><button class="btn sm ${p.avisado?"ghost":"green"}" data-act="avisar-pedido" data-id="${p.id}">${p.avisado?"Reenviar aviso":"Enviar aviso"}\x3c/button>\x3c/div>\x3c/div>`).join("")}\x3c/div>\x3c/section>`;
 }
@@ -2215,13 +2230,13 @@ function formInscricao(p){
   const sug=aprovar&&p.escola==="__nova"?escolaParecida(p.escolaNome):null;
   openModal(aprovar?"Aprovar inscrição":"Inscrever escola ou turma",`
    ${sug?`<div class="full callout"><p class="small"><b>Atenção: «${esc(p.escolaNome)}» parece ser a ${esc(sug.nome)}, que já está na rede.\x3c/b> Deixámos escolhida a ${esc(sug.nome)}, para não ficar a mesma escola duas vezes com códigos diferentes. Se for mesmo outra escola, escolha «A minha escola ainda não está na rede».\x3c/p>\x3c/div>`:""}
-   ${aprovar?"":`<div class="full callout green"><p class="small"><b>O que a escola recebe:\x3c/b> no fim do ano, um relatório pronto com as atividades realizadas, as turmas e os alunos abrangidos.\x3c/p>\x3c/div>`}
+   ${aprovar?"":`<div class="full callout green"><p class="small"><b>É gratuito e fica logo com acesso\x3c/b> ao manual e aos recursos. A escola gere as suas atividades e descarrega o seu relatório. ${__mms.LS.get("mms-codigo")?"":`Já tem código? <button type="button" class="linkbtn small" data-act="perfil">Escreva-o aqui\x3c/button>.`}\x3c/p>\x3c/div>`}
    ${fld("Escola",sel("escola",[...S.escolas.map(e=>[e.id,e.nome]),["__nova","A minha escola ainda não está na rede"]],sug?sug.id:(p.escola||"__nova")),true)}
    ${fld("Nome da escola nova",inp("escolaNome",p.escolaNome,"text",'placeholder="Só se a escola ainda não está na rede"'),true)}
    ${fld("Agrupamento",inp("agrupamento",p.agrupamento))}${fld("Freguesia",inp("freguesia",p.freguesia))}
    ${fld("Turma",inp("turma",p.turma,"text",'placeholder="Ex.: 2ºB"'))}${fld("Número de alunos",inp("alunos",p.alunos,"number",'min="0"'))}
    ${fld("Ano de escolaridade",sel("nivel",ANOS_ESC,p.nivel))}${fld("Ciclo",sel("ciclo",CICLOS,p.ciclo))}
-   ${aprovar?"":fld("Professor(a) que faz o pedido",inp("contactoNome",p.contactoNome))+fld("E-mail para resposta",inp("contactoEmail",p.contactoEmail,"email"))}
+   ${aprovar?"":fld("O seu nome",inp("contactoNome",p.contactoNome))+fld("O seu e-mail (recebe aqui o código)",inp("contactoEmail",p.contactoEmail,"email"))}
    ${aprovar?"":fld("Observações",ta("obs",p.obs,"Ex.: a escola já tem horta; queremos começar em janeiro"),true)}
    ${aprovar?"":`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="rgpd" value="1"  style="margin-top:3px"><span>${esc(TXT_RGPD)}\x3c/span>\x3c/label>`}`,
   async fd=>{
@@ -2229,11 +2244,18 @@ function formInscricao(p){
     const d={escola:fd.get("escola"),escolaNome:(fd.get("escolaNome")||"").trim(),agrupamento:(fd.get("agrupamento")||"").trim(),freguesia:(fd.get("freguesia")||"").trim(),turma:(fd.get("turma")||"").trim(),alunos:+fd.get("alunos")||0,nivel:fd.get("nivel"),ciclo:fd.get("ciclo")};
     if(d.escola==="__nova"&&!d.escolaNome)fail("Escreva o nome da escola nova.");
     if(!d.turma)fail("Indique a turma.");
-    if(!aprovar&&!(fd.get("contactoNome")||"").trim())fail("Escreva o nome do professor ou professora que faz o pedido.");
-    if(!aprovar&&!/@/.test(fd.get("contactoEmail")||""))fail("Escreva um e-mail para a coordenação poder responder.");
-    if(!aprovar&&!fd.get("rgpd"))fail("Para enviar o pedido, aceite o tratamento dos dados.");
+    if(!aprovar&&!(fd.get("contactoNome")||"").trim())fail("Escreva o seu nome.");
+    if(!aprovar&&!/@/.test(fd.get("contactoEmail")||""))fail("Escreva o seu e-mail, para receber o código da escola.");
+    if(!aprovar&&!fd.get("rgpd"))fail("Para se inscrever, aceite o tratamento dos dados.");
     if(!aprovar){Object.assign(d,{contactoNome:(fd.get("contactoNome")||"").trim(),contactoEmail:(fd.get("contactoEmail")||"").trim(),obs:fd.get("obs")||"",consentimento:now(),estado:"Pendente",autor:ME.id,criado:now(),anoLetivo:anoLetivo()});
-      await add("pedidos",d);toast(isAdmin()?"Pedido registado. Aprove-o em Escolas, turmas e pessoas.":"Pedido enviado. A coordenação vai introduzir a turma e avisar.");return}
+      if(d.escola==="__nova"&&!formInscricao.novaOk){const pr=escolaParecida(d.escolaNome);if(pr){formInscricao.novaOk=1;const se=$("#i-escola");if(se)se.value=pr.id;fail(`Já está na rede a ${pr.nome}. Se for a sua, carregue outra vez em Inscrever. Se for outra escola, volte a escolher «A minha escola ainda não está na rede».`)}}
+      formInscricao.novaOk=0;let r=null;
+      try{r=JSON.parse(await __mms.call("inscrever",{auth:__mms.AUTH(),dados:d}))}catch(e){const m=errTxt(e);if(!/desconhecido|not a function|inscrever/i.test(m))fail(m)}
+      if(r){
+        if(!isAdmin()){__mms.setAcesso(r.acesso);__mms.setNome(d.contactoNome);ME.name=d.contactoNome;NAMES[ME.id]=d.contactoNome;fecharConvite(false);
+          if(r.codigo){__mms.setCodigo(r.codigo);await __mms.load().catch(()=>{});try{await put("membros/"+ME.id,{nome:d.contactoNome,papel:(MEMBRO()||{}).papel||"professor",escola:r.escolaId,desde:(MEMBRO()||{}).desde||now(),consentimento:now(),creditos:!!(MEMBRO()||{}).creditos})}catch(e){}}}
+        await __mms.load().catch(()=>{});render();setTimeout(()=>inscricaoFeita(r),60);return}
+      const pid=await add("pedidos",d);if(!isAdmin()){__mms.setAcesso(pid);__mms.setNome(d.contactoNome);render()}toast(isAdmin()?"Pedido registado. Aprove-o em Escolas, turmas e pessoas.":"Inscrição enviada. Já pode abrir o manual e os recursos.");return}
     let escId=d.escola;
     if(escId==="__nova"){escId=d.escolaNome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||("e"+Date.now());
       if(!byId("escolas",escId))await put("escolas/"+escId,{codigo:novoCodigo(d.escolaNome),nome:d.escolaNome,agrupamento:d.agrupamento,freguesia:d.freguesia,concelho:"",adesao:anoLetivo(),contactos:p.contactoEmail?[{nome:`${p.contactoNome||""} (${d.turma})`.trim(),email:p.contactoEmail}]:[]})}
@@ -2244,14 +2266,30 @@ function formInscricao(p){
     await put("pedidos/"+p.id,{estado:"Aprovado",turmaId:tid,escolaId:escId,tratadoPor:ME.id,tratado:now()},"update");
     toast(`Turma ${d.turma} inscrita em ${escNome(escId)||d.escolaNome}.`);setTimeout(()=>emailBoasVindas(p,escId,d),400);
   },aprovar?"Confirme ou corrija os dados antes de criar a turma.":"");
+  if(!aprovar){formInscricao.novaOk=0;const ok=$("#m-ok");if(ok)ok.textContent="Inscrever"}
+}
+const errTxt=e=>String(e&&e.message||e).replace(/^(Error|Exception):\s{0,}/,"");
+function inscricaoFeita(r){
+  const cod=r.codigo;
+  openModal(cod?"Inscrição feita. Bem-vindos à rede!":"Já pode começar a usar o portal",`<div class="full">
+   ${cod?`<p>A turma <b>${esc(r.turma)}\x3c/b> está inscrita em <b>${esc(r.escolaNome)}\x3c/b>.\x3c/p>
+     <p style="margin-top:12px">Código da escola: <b style="font-size:1.5rem;letter-spacing:.06em">${esc(cod)}\x3c/b> <button type="button" class="btn sm ghost" data-act="copiar-codigo" data-cod="${esc(cod)}">Copiar\x3c/button>\x3c/p>
+     <p class="small muted" style="margin-top:8px">Este computador já ficou ligado. Use o código noutro computador ou no telemóvel e partilhe-o só com os professores da escola. ${r.emailEnviado?"Enviámos-lho também por e-mail.":"Tome nota dele: não conseguimos enviar o e-mail."}\x3c/p>`
+   :`<p>A <b>${esc(r.escolaNome)}\x3c/b> já faz parte da rede. <b>Já pode abrir e descarregar as fichas e os recursos.\x3c/b>\x3c/p>
+     <p style="margin-top:10px">Para registar atividades é preciso o código da escola. ${r.jaContacto?"Enviámo-lo para o seu e-mail.":r.estado==="Aguarda colega"?"Enviámo-lo aos colegas que já o usam, para lho reencaminharem. Pode também pedi-lo diretamente a um deles.":"A coordenação vai enviar-lho."}\x3c/p>
+     <p class="small muted" style="margin-top:8px">Quando o tiver, escreva-o em «Você», no canto superior direito. A turma ${esc(r.turma)} fica logo inscrita.\x3c/p>`}
+   <div class="actions" style="margin-top:14px"><a class="btn green" href="#manual" data-close>Abrir o manual\x3c/a><a class="btn ghost" href="#recursos" data-close>Ver os recursos\x3c/a>\x3c/div>\x3c/div>`,async()=>{});
+  const ok=$("#m-ok");if(ok)ok.textContent="Fechar";const cx=document.querySelector("#mform .formfoot [data-close]");if(cx)cx.remove();
 }
 function pedidosSection(){return pedidosSection0()+(isAdmin()?avisosSection():"")}
 function pedidosSection0(){
+  const Ag=S.pedidos.filter(p=>p.estado==="Aguarda colega"&&p.anoLetivo===anoLetivo());
   const P=S.pedidos.filter(p=>p.estado==="Pendente").sort((a,b)=>(a.criado||"").localeCompare(b.criado||""));
   if(!isAdmin())return P.length?`<p class="small muted">${P.length} ${P.length===1?"pedido":"pedidos"} de inscrição à espera da coordenação.\x3c/p>`:"";
   return `<section class="panel"><h3>Pedidos de inscrição ${P.length?`<span class="tag wait">${P.length}\x3c/span>`:""}\x3c/h3>
    ${P.length?`<div class="list" style="margin-top:6px">${P.map(p=>`<div class="row"><span class="tag wait">Pendente\x3c/span><div><h4>${esc(p.turma)} · ${esc(p.escola==="__nova"?p.escolaNome+" (escola nova)":escNome(p.escola))}${p.escola==="__nova"&&escolaParecida(p.escolaNome)?` <span class="tag wait">Parece ser a ${esc(escolaParecida(p.escolaNome).nome)}\x3c/span>`:""}\x3c/h4><div class="meta"><span>${esc(p.nivel)} · ${esc(p.ciclo)}\x3c/span><span class="num">${p.alunos} alunos\x3c/span><span>${esc(p.contactoNome||nm(p.autor))}${p.contactoEmail?" · "+esc(p.contactoEmail):""}\x3c/span><span>${fmtShort(p.criado)}\x3c/span>\x3c/div>${p.obs?`<p class="small" style="margin-top:4px">${esc(p.obs)}\x3c/p>`:""}\x3c/div>
-     <div class="actions"><button class="btn sm green" data-act="aprovar-pedido" data-id="${p.id}">Aprovar\x3c/button><button class="btn sm ghost" data-act="recusar-pedido" data-id="${p.id}">Recusar\x3c/button>\x3c/div>\x3c/div>`).join("")}\x3c/div>`:`<p class="small muted" style="margin-top:4px">Sem pedidos pendentes. Os pedidos chegam quando alguém usa <b>Inscrever escola ou turma\x3c/b>.\x3c/p>`}\x3c/section>`;
+     <div class="actions"><button class="btn sm green" data-act="aprovar-pedido" data-id="${p.id}">Aprovar\x3c/button><button class="btn sm ghost" data-act="recusar-pedido" data-id="${p.id}">Recusar\x3c/button>\x3c/div>\x3c/div>`).join("")}\x3c/div>`:`<p class="small muted" style="margin-top:4px">Nada à sua espera. As escolas inscrevem-se sozinhas e recebem logo o código. Só chega aqui um pedido quando a escola já está na rede e não tem nenhum contacto.\x3c/p>`}
+   ${Ag.length?`<details style="margin-top:8px"><summary class="small muted">À espera que um colega lhes passe o código (${Ag.length})\x3c/summary><div class="list" style="margin-top:6px">${Ag.map(p=>`<div class="row"><span class="tag">Já consulta\x3c/span><div><h4>${esc(p.turma)} · ${esc(p.escolaNome||escNome(p.escola))}\x3c/h4><div class="meta"><span>${esc(p.contactoNome||"")} · ${esc(p.contactoEmail||"")}\x3c/span><span>${fmtShort(p.criado)}\x3c/span>\x3c/div>\x3c/div><div class="actions"><button class="btn sm ghost" data-act="aprovar-pedido" data-id="${p.id}">Aprovar eu\x3c/button>\x3c/div>\x3c/div>`).join("")}\x3c/div>\x3c/details>`:""}\x3c/section>`;
 }
 
  
@@ -2284,9 +2322,9 @@ function vPrivacidade(){
   return `<div class="view-head"><div><p class="eyebrow">Informação sobre dados pessoais\x3c/p><h2>Privacidade e proteção de dados\x3c/h2><p>Como o portal do Mercado À Mão de Semear trata os dados de quem participa.\x3c/p>\x3c/div>\x3c/div>
   <article style="max-width:760px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;padding:22px 24px;line-height:1.55">
   ${sec("Quem é responsável",`<p>A coordenação do projeto Mercado À Mão de Semear. Contacto para questões sobre dados: ${contacto}.\x3c/p>`)}
-  ${sec("Que dados recolhemos",`<ul style="margin:0 0 0 18px"><li><b>Professores e coordenadores:\x3c/b> nome, escola e perfil. O nome só aparece publicamente na página de co-autores se a pessoa o autorizar no seu perfil.\x3c/li><li><b>Pedidos de inscrição:\x3c/b> nome e e-mail do professor, escola, turma, ano e número de alunos.\x3c/li><li><b>Atividades:\x3c/b> datas, turmas, número de alunos e famílias, observações e dificuldades.\x3c/li><li><b>Evidências:\x3c/b> fotografias, vídeos ou documentos e a sua descrição.\x3c/li>\x3c/ul><p style="margin-top:6px">O portal conta quantas vezes cada ficha e cada recurso é consultado ou descarregado. Essa contagem é anónima: não regista quem consultou.\x3c/p><p style="margin-top:6px">Não recolhemos nomes nem outros dados pessoais dos alunos. Não são aceites fotografias com crianças identificáveis.\x3c/p>`)}
+  ${sec("Que dados recolhemos",`<ul style="margin:0 0 0 18px"><li><b>Professores e coordenadores:\x3c/b> nome, escola e perfil. O nome só aparece publicamente na página de co-autores se a pessoa o autorizar no seu perfil.\x3c/li><li><b>Inscrições:\x3c/b> nome e e-mail do professor, escola, turma, ano e número de alunos.\x3c/li><li><b>Atividades:\x3c/b> datas, turmas, número de alunos e famílias, observações e dificuldades.\x3c/li><li><b>Evidências:\x3c/b> fotografias, vídeos ou documentos e a sua descrição.\x3c/li>\x3c/ul><p style="margin-top:6px">O portal conta quantas vezes cada ficha e cada recurso é consultado ou descarregado e por que escola. Não regista o nome de quem consultou.\x3c/p><p style="margin-top:6px">Não recolhemos nomes nem outros dados pessoais dos alunos. Não são aceites fotografias com crianças identificáveis.\x3c/p>`)}
   ${sec("Para quê",`<p>Exclusivamente para gerir o projeto, acompanhar a implementação das atividades nas escolas, melhorar o manual e elaborar os relatórios de avaliação (escola, agrupamento, freguesia e projeto).\x3c/p>`)}
-  ${sec("Quem tem acesso",`<ul style="margin:0 0 0 18px"><li>Qualquer visitante vê apenas o manual, os recursos, o calendário e os parceiros.\x3c/li><li>Os professores com o código da sua escola veem também as evidências e sugestões da rede.\x3c/li><li>Só a coordenação vê os contactos e os pedidos de inscrição.\x3c/li>\x3c/ul><p style="margin-top:6px">Os dados não são vendidos nem cedidos a terceiros. Os relatórios podem ser partilhados com as escolas, a Unidade Local de Saúde e os parceiros do projeto.\x3c/p>`)}
+  ${sec("Quem tem acesso",`<ul style="margin:0 0 0 18px"><li>Qualquer visitante vê a lista das fichas e dos recursos, o calendário e os parceiros. Para os abrir é preciso inscrição.\x3c/li><li>Os professores com o código da sua escola veem e gerem os registos da sua escola. Das outras escolas veem só o que já foi validado, sem nomes.\x3c/li><li>Só a coordenação vê os contactos e as inscrições. Quando alguém se inscreve numa escola que já está na rede, o nome e o e-mail são enviados aos colegas dessa escola que já usam o portal.\x3c/li>\x3c/ul><p style="margin-top:6px">Os dados não são vendidos nem cedidos a terceiros. Os relatórios podem ser partilhados com as escolas, a Unidade Local de Saúde e os parceiros do projeto.\x3c/p>`)}
   ${sec("Onde ficam guardados",`<p>Numa conta Google do projeto, protegida com verificação em dois passos. Os ficheiros não têm links públicos e só podem ser vistos através do portal.\x3c/p>`)}
   ${sec("Durante quanto tempo",`<p>Até ao final do ano letivo seguinte àquele em que foram recolhidos. Depois, as evidências, os pedidos e os contactos são apagados e os nomes retirados dos registos. Ficam apenas os números que fazem parte dos relatórios.\x3c/p>`)}
   ${sec("Os seus direitos",`<p>Pode pedir a consulta, correção ou eliminação dos seus dados, ou retirar o consentimento, contactando ${contacto}. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (<a href="https:/\/www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt\x3c/a>).\x3c/p>`)}
@@ -2845,12 +2883,13 @@ document.addEventListener("click",async e=>{
     case"dl-fechar":{const x=document.getElementById("dlbox");if(x)x.remove();break}
     case"dl-drive":{const w=document.getElementById("dl-drive"),bx=document.getElementById("dlbox");if(!w||!window.__dl)break;bx.dataset.busy="1";w.innerHTML=`<span class="small">A preparar no Google Drive...\x3c/span>`;
       try{const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(window.__dl.blob)});
-        const r=JSON.parse(await __mms.call("guardarDescarregamento",{b64,nome:window.__dl.filename,mime:window.__dl.blob.type||"application/octet-stream"}));
+        const r=JSON.parse(await __mms.call("guardarDescarregamento",{b64,nome:window.__dl.filename,mime:window.__dl.blob.type||"application/octet-stream",auth:__mms.AUTH()}));
         w.innerHTML=`<a class="btn sm green" href="https:/\/drive.google.com/uc?export=download&id=${r.id}" target="_blank" rel="noopener">Descarregar o ficheiro ↗\x3c/a> <a class="small" href="https:/\/drive.google.com/file/d/${r.id}/view" target="_blank" rel="noopener">ou ver no Drive\x3c/a>`}
       catch(e){w.innerHTML=`<span class="small">Não foi possível. Tente noutro navegador.\x3c/span>`}break}
     case"entrar-coord":formCoord();break;
     case"sair-coord":__mms.setAdmin(null);ME.isOwner=false;closeModal();toast("Saiu da coordenação.");__mms.load().catch(()=>{});render();break;
     case"inscricao":if(needDb(1))formInscricao();break;
+    case"copiar-codigo":try{await navigator.clipboard.writeText(b.dataset.cod);toast("Código copiado.")}catch(x){toast("Selecione o código e copie-o.",1)}break;
     case"aprovar-pedido":formInscricao(byId("pedidos",id));break;
     case"recusar-pedido":if(b.dataset.confirm){await put("pedidos/"+id,{estado:"Recusado",tratadoPor:ME.id,tratado:now()},"update");toast("Pedido recusado.")}else{b.dataset.confirm="1";b.textContent="Confirmar recusa"}break;
     case"email":formEmail(b.dataset.org);break;
