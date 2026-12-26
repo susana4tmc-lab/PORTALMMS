@@ -599,7 +599,7 @@ const MODELOS=[
  {k:"apoio",nome:"Pedido de apoio para uma atividade",assunto:"Mercado à Mão de Semear – pedido de colaboração: [Atividade]",corpo:"Caros/as parceiros/as,\n\nNo âmbito do projeto Mercado à Mão de Semear, a turma [Turma] da [Escola] vai realizar a atividade «[Atividade]» no dia [Data].\n\nGostaríamos de contar com a vossa colaboração em [o que precisam]. Ficamos ao dispor para combinar os pormenores.\n\nCom os melhores cumprimentos,\n[Nome]"},
  {k:"livre",nome:"Mensagem livre",assunto:"",corpo:""}];
 const PAPEIS={admin:"Administrador geral",coordenador:"Coordenador de escola",professor:"Professor",parceiro:"Parceiro"};
-const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["relatorios","Relatório da escola",3,"Para a direção e o Plano de Atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
+const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["ajuda","Ver como se faz",2,"Vídeo de 3 minutos"],["relatorios","Relatório da escola",3,"Para a direção e o Plano de Atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
 
  
 const COLS=["candidaturas","manual","atividades","turmas","escolas","parceiros","recursos","evidencias","sugestoes","propostas","membros","versoes","pedidos","mensagens","cartazes","tarefas"];
@@ -745,7 +745,7 @@ function render(){
   renderNav();
   const r=route(); let html="";
   if(r.startsWith("ficha-")){html=vFicha(r.slice(6));if(dbState==="ok"&&byId("manual",r.slice(6)))__mms.uso("ficha:"+r.slice(6)+":ver")}
-  else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
+  else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
   $("#main").innerHTML=statusLine()+html;hydrateImgs($("#main"));
   if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
@@ -782,7 +782,7 @@ function vInicio(){
       <div class="actions" style="margin-top:16px">
         <button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button> <a class="btn ghost" href="#comecar">Começar a horta do zero\x3c/a>
       \x3c/div>
-      <p class="mais-links">Ou <a href="#manual">abra o manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>.\x3c/p>
+      <p class="mais-links">Ou <a href="#manual">abra o manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>. <a href="#ajuda"><b>Ver como se faz (vídeo)\x3c/b>\x3c/a>\x3c/p>
     \x3c/div>
     <figure class="hero-foto"><img src="${HERO_FOTO}" alt="Mãos de crianças à volta de tabuleiros de sementeira, com etiquetas de alfaces e espinafres">${ficha(26)?`<figcaption><a href="#ficha-${fid(26)}">Ficha 26 · Sementeiras em alvéolos\x3c/a>\x3c/figcaption>`:""}\x3c/figure>
   \x3c/section>`}
@@ -921,7 +921,7 @@ function fichaCard(f){
   const pend=S.sugestoes.filter(s=>s.ficha===f.n&&(s.estado==="Recebida"||s.estado==="Em análise")).length;
   const imp=implCount(f.n);
   return `<a class="fcard ${TEMAS[f.tema]||""}" href="#ficha-${f.id}"><span class="fn">${f.n}\x3c/span><div><strong>${esc(f.titulo)}\x3c/strong><p>${esc(f.resumo||"")}\x3c/p>
-    <div class="meta"><span class="tag">${esc(f.tema||"")}\x3c/span>${f.dinamizador==="Saúde Escolar"?`<span class="tag health">Saúde Escolar\x3c/span>`:""}<span class="tag">v${f.versao||1}\x3c/span>${imp&&verNum()?`<span class="tag ok">${imp}× realizada\x3c/span>`:""}${pend?`<span class="tag wait">${pend} ${pend===1?"sugestão":"sugestões"}\x3c/span>`:""}${f.pre?`<span class="tag ok">Pré-escolar\x3c/span>`:""}${!(f.inclusao||[]).length?`<span class="tag no">falta inclusão\x3c/span>`:""}\x3c/div>\x3c/div>\x3c/a>`;
+    <div class="meta"><span class="tag">${esc(f.tema||"")}\x3c/span>${f.dinamizador==="Saúde Escolar"?`<span class="tag health">Saúde Escolar\x3c/span>`:""}<span class="tag">v${f.versao||1}\x3c/span>${imp&&verNum()?`<span class="tag ok">${imp}× realizada\x3c/span>`:""}${pend?`<span class="tag wait">${pend} ${pend===1?"sugestão":"sugestões"}\x3c/span>`:""}${f.pre?`<span class="tag ok">Pré-escolar\x3c/span>`:""}${isAdmin()&&!(f.inclusao||[]).length?`<span class="tag no">falta inclusão\x3c/span>`:""}\x3c/div>\x3c/div>\x3c/a>`;
 }
 function li(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}\x3c/li>`).join("")}\x3c/ul>`:`<p class="muted small">Ainda sem conteúdo.\x3c/p>`}
 function fitsAno(f){if(!f)return true;if(F.ano<0)return true;if(F.ano===0)return !!f.pre;return (f.anos||[]).includes(F.ano)}
@@ -1279,6 +1279,10 @@ const GUIA=[
  {t:"Levar a horta à comunidade",d:"O que a horta dá pode chegar às famílias: um mercado com produtores, uma troca de plantas ou, nas escolas sem mercado, um cartaz mensal das atividades da horta.",fichas:[3,9,8]},
  {t:"Registar e partilhar",d:"Registe cada atividade realizada, junte fotografias e trabalhos (sem crianças identificáveis) e diga o que funcionou e o que mudaria. É assim que o manual melhora para a escola seguinte.",link:["atividades","Atividades e registos"]}
 ];
+function vAjuda(){const B="https:"+"/\/portalmms.vercel.app/ajuda/";
+  return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como consultar o manual e os recursos, inscrever a escola, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
+  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
+  <p class="small muted" style="margin-top:10px">Se ficar com dúvidas, escreva para <a href="mailto:mercadomaodesemear@gmail.com">mercadomaodesemear@gmail.com\x3c/a>.\x3c/p>`}
 function vComecar(){
   const escId=F.esc||MEMBRO()?.escola||"";
   const feitas=new Set(S.atividades.filter(a=>a.estado==="Concluída"&&(!escId||a.escola===escId)).map(a=>a.ficha));
