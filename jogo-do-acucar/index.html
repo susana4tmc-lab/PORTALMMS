@@ -2545,7 +2545,7 @@ function lcTot(vol){vol=vol===1;nmP();hideBB();S={lv:0,scr:"lc",t0:performance.n
  const set=v=>{LCN=v>30?10:v<1?1:v;const c=document.getElementById("lcc");c.textContent=LCN;nmV(LCN);sfx("click")};nmV(LCN);$.querySelectorAll(".nmg button").forEach(b=>b.onclick=()=>{nmP();set(+b.dataset.v)});
  $.querySelectorAll(".lcg input").forEach(c=>c.onchange=()=>{LCS=[...$.querySelectorAll(".lcg input:checked")].map(x=>+x.value).concat(LCJT.filter(i=>!LCA.includes(i)));document.getElementById("lcn").textContent=LCS.length;document.getElementById("lcx").disabled=!LCS.length});
  S.lcb=()=>nmL(LCN>=30?10:Math.max(10,LCN),30,set);S.lcf=()=>{if(nmP()||!LCS.length)return;if(!vol){LC={};LCX=[];LNS=Math.random().toString(36).slice(2,9);const r=LCS.filter(i=>!LCJT.includes(i));if(r.length)LCS=r;LCJT=[]}lcQ(0)};on("lcn0",()=>{nmP();set(LCN-1)});on("lcn1",()=>{nmP();set(LCN+1)});on("lcp",S.lcb);on("lcx",S.lcf);on("lcv0",lcIni)}
-const FECH=0;if(FECH)document.body.classList.add("fech");
+const FECH=1;if(FECH)document.body.classList.add("fech");
 // ---- fase de teste: os alimentos escritos à mão juntam-se numa lista neste computador, sem escola nem turma, para ela decidir quais entram no jogo
 let LNS=Math.random().toString(36).slice(2,9);
 const lnL=()=>{try{return JSON.parse(localStorage.getItem("jda_novos")||"{}")}catch(e){return {}}},lnG=()=>{if(FECH)return;const d=lnL(),a=LCX.filter(x=>x[0]&&x[1]>0).map(x=>[x[0],x[1]]);if(a.length)d[LNS]=a;else delete d[LNS];try{localStorage.setItem("jda_novos",JSON.stringify(d))}catch(e){}},
