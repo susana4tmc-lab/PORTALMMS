@@ -1269,6 +1269,40 @@ function usoDados(){
   const EU={};U.forEach(u=>Object.entries(u.escolas||{}).forEach(([e,n])=>{EU[e]=(EU[e]||0)+(+n||0)}));
   return{porEsc:Object.entries(EU).sort((a,b)=>b[1]-a[1]),F2,R2,desde,fVer:tot(F2,"ver"),fDesc:tot(F2,"desc"),rUso:tot(R2,"ver")+tot(R2,"desc"),anon:tot(L,"verAnon")+tot(L,"descAnon"),total:tot(L,"ver")+tot(L,"desc"),mes:tot(L,"mVer")+tot(L,"mDesc")};
 }
+let ADES=null,adesPede=false,adesErro="",adesAno="";
+function carregarAdesoes(){
+  if(adesPede)return;adesPede=true;adesErro="";
+  __mms.call("adesoes",{auth:__mms.AUTH()}).then(r=>{ADES=JSON.parse(r)}).catch(e=>{ADES=null;adesErro=/desconhecido/i.test(errTxt(e))?"codigo":(errTxt(e)||"erro")}).finally(()=>{adesPede=false;if(route()==="painel")render()});
+}
+function adesoesSection(){
+  if(!isAdmin())return"";
+  const cab=`<h3>Como conheceram o projeto\x3c/h3><p class="small muted" style="margin:4px 0 10px">Resposta dada na inscrição, para dar retorno à coordenação nacional do PNSE. Sem nomes de pessoas. Está também no separador «Adesões» da folha de dados. Diz respeito a toda a rede.\x3c/p>`;
+  if(adesErro)return `<section class="panel">${cab}<p class="small">${adesErro==="codigo"?"Falta atualizar o Code.gs no Apps Script para ver este quadro. As respostas já estão a ser guardadas.":"Não foi possível ler as adesões: "+esc(adesErro)} <button type="button" class="linkbtn small" data-act="adesoes-ler">Tentar outra vez\x3c/button>\x3c/p>\x3c/section>`;
+  if(!ADES){carregarAdesoes();return `<section class="panel">${cab}<p class="small muted">A ler as adesões…\x3c/p>\x3c/section>`}
+  const vale=ADES.filter(a=>!/^(Não contar|Recus)/.test(a.estado));
+  const anos=[...new Set(vale.map(a=>a.anoLetivo))].sort();
+  const L=vale.filter(a=>!adesAno||a.anoLetivo===adesAno);
+  if(!L.length)return `<section class="panel">${cab}<p class="small muted">Ainda não há inscrições feitas no portal.\x3c/p>\x3c/section>`;
+  const soma=X=>({n:X.length,esc:new Set(X.map(a=>a.escola)).size,novas:new Set(X.filter(a=>a.nova).map(a=>a.escola)).size,al:sum(X,a=>a.alunos)});
+  const ordem=[...CONHECEU,...new Set(L.map(a=>a.conheceu).filter(c=>!CONHECEU.includes(c)))];
+  const G=ordem.map(c=>{const X=L.filter(a=>a.conheceu===c);const q={};X.forEach(a=>{if(a.qual)q[a.qual]=(q[a.qual]||0)+1});return{c,...soma(X),q:Object.entries(q).sort((a,b)=>b[1]-a[1])}}).filter(g=>g.n||g.c===BP_DGS);
+  const T=soma(L),B=G.find(g=>g.c===BP_DGS),pl=(n,s,p)=>`${n} ${n===1?s:p}`;
+  const resumo=g=>`${pl(g.n,"inscrição","inscrições")}, ${pl(g.esc,"escola","escolas")} (${pl(g.novas,"nova na rede","novas na rede")}), ${pl(g.al,"aluno","alunos")}`;
+  return `<section class="panel">${cab}
+    ${anos.length>1?`<div class="chips" style="margin-bottom:10px">${["",...anos].map(a=>`<button type="button" class="chip" data-act="adesoes-ano" data-ano="${esc(a)}" aria-pressed="${adesAno===a}">${a?esc(a):"Todos os anos"}\x3c/button>`).join("")}\x3c/div>`:""}
+    <div class="kpis" style="margin-bottom:12px">
+      <div class="kpi"><span>Inscrições pelas Boas Práticas\x3c/span><b>${B.n}\x3c/b><small>${pct(B.n,T.n)}% do total\x3c/small>\x3c/div>
+      <div class="kpi"><span>Escolas novas pelas Boas Práticas\x3c/span><b>${B.novas}\x3c/b><small>de ${pl(T.novas,"escola nova","escolas novas")}\x3c/small>\x3c/div>
+      <div class="kpi"><span>Total de inscrições\x3c/span><b>${T.n}\x3c/b><small>${pl(T.esc,"escola","escolas")}\x3c/small>\x3c/div>\x3c/div>
+    <div class="tablewrap"><table><thead><tr><th>Como teve conhecimento\x3c/th><th class="n">Inscrições\x3c/th><th class="n">Escolas\x3c/th><th class="n">Escolas novas\x3c/th><th class="n">Alunos\x3c/th>\x3c/tr>\x3c/thead><tbody>${G.map(g=>`<tr><td>${g.c===BP_DGS?`<b>${esc(g.c)}\x3c/b>`:esc(g.c)}${g.q.length?`<br><span class="small muted">${g.q.map(([k,n])=>esc(k)+(n>1?` (${n})`:"")).join(" · ")}\x3c/span>`:""}\x3c/td><td class="n">${g.n}\x3c/td><td class="n">${g.esc}\x3c/td><td class="n">${g.novas}\x3c/td><td class="n">${g.al}\x3c/td>\x3c/tr>`).join("")}<tr><td><b>Total\x3c/b>\x3c/td><td class="n"><b>${T.n}\x3c/b>\x3c/td><td class="n"><b>${T.esc}\x3c/b>\x3c/td><td class="n"><b>${T.novas}\x3c/b>\x3c/td><td class="n"><b>${T.al}\x3c/b>\x3c/td>\x3c/tr>\x3c/tbody>\x3c/table>\x3c/div>
+    <details style="margin-top:10px"><summary class="small"><b>Texto para enviar ao PNSE\x3c/b>\x3c/summary><div id="ades-txt" style="white-space:pre-line;margin-top:8px" class="small">Mercado À Mão de Semear: adesões ao projeto ${adesAno?"no ano letivo "+esc(adesAno):"registadas no portal"}, a ${fmtD(today())}.
+
+Total: ${resumo(T)}.
+Através das ${esc(BP_DGS)}: ${resumo(B)}.
+
+Todas as origens:
+${G.map(g=>`- ${esc(g.c)}: ${resumo(g)}`).join("\n")}\x3c/div><button type="button" class="btn sm ghost" style="margin-top:8px" data-act="copiar" data-target="ades-txt">Copiar texto\x3c/button>\x3c/details>\x3c/section>`;
+}
 function usoSection(){
   if(!isAdmin())return"";
   const D=usoDados();
@@ -1665,6 +1699,7 @@ function vPainel(){
       <div class="kpi"><span>Participações de alunos\x3c/span><b>${I.partR}\x3c/b>\x3c/div>\x3c/div>\x3c/div>
   \x3c/section>
   <p class="small muted">Todos os números desta página dizem respeito ao ano letivo ${esc(anoLetivo())} e ao âmbito escolhido em cima.\x3c/p>
+  ${adesoesSection()}
   ${usoSection()}`;
 }
 
@@ -2240,12 +2275,16 @@ function avisosSection(){
    <div class="list">${A.slice(0,12).map(p=>`<div class="row">${p.avisado?`<span class="tag ok">Avisada\x3c/span>`:p.contactoEmail?`<span class="tag wait">Por avisar\x3c/span>`:`<span class="tag">Sem e-mail\x3c/span>`}<div><h4>${esc(p.turma)} · ${esc(escNome(p.escolaId)||p.escolaNome||"")}\x3c/h4><div class="meta"><span>${esc(p.contactoNome||"")}${p.contactoEmail?" · "+esc(p.contactoEmail):""}\x3c/span><span>${p.avisado?"aviso a "+fmtShort(p.avisado):"aprovada a "+fmtShort(p.tratado)}\x3c/span>\x3c/div>\x3c/div>
      <div class="actions"><button class="btn sm ${p.avisado?"ghost":"green"}" data-act="avisar-pedido" data-id="${p.id}">${p.avisado?"Reenviar aviso":"Enviar aviso"}\x3c/button>\x3c/div>\x3c/div>`).join("")}\x3c/div>\x3c/section>`;
 }
+const BP_DGS="Boas Práticas em Saúde Escolar (DGS \x2f PNSE)";
+const CONHECEU=[BP_DGS,"Outra escola ou um colega","Equipa de Saúde Escolar ou centro de saúde","Congresso, encontro ou formação","Notícia (jornal, rádio ou televisão)","Internet ou redes sociais","Visita ao mercado","Um parceiro do projeto (autarquia, Agrobio, associação…)","Outra forma"];
+const QUAL_CONHECEU={"Outra escola ou um colega":"Que escola?","Congresso, encontro ou formação":"Que congresso, encontro ou formação?","Notícia (jornal, rádio ou televisão)":"Onde viu a notícia?","Internet ou redes sociais":"Onde? Ex.: Instagram, página da DGS, pesquisa","Um parceiro do projeto (autarquia, Agrobio, associação…)":"Que parceiro?","Outra forma":"Diga-nos como (obrigatório)"};
 function formInscricao(p){
   const aprovar=!!p;p=p||{escola:MEMBRO()?.escola||"",ciclo:"1.º Ciclo",nivel:"1.º ano",alunos:20,contactoNome:ME.name||""};
   const sug=aprovar&&p.escola==="__nova"?escolaParecida(p.escolaNome):null;
   openModal(aprovar?"Aprovar inscrição":"Inscrever escola ou turma",`
    ${sug?`<div class="full callout"><p class="small"><b>Atenção: «${esc(p.escolaNome)}» parece ser a ${esc(sug.nome)}, que já está na rede.\x3c/b> Deixámos escolhida a ${esc(sug.nome)}, para não ficar a mesma escola duas vezes com códigos diferentes. Se for mesmo outra escola, escolha «A minha escola ainda não está na rede».\x3c/p>\x3c/div>`:""}
    ${aprovar?"":`<div class="full callout green"><p class="small"><b>É gratuito e fica logo com acesso\x3c/b> ao manual e aos recursos. A escola gere as suas atividades e descarrega o seu relatório. ${__mms.LS.get("mms-codigo")?"":`Já tem código? <button type="button" class="linkbtn small" data-act="perfil">Escreva-o aqui\x3c/button>.`} Tem dúvidas? <a href="#ajuda" target="_blank" rel="noopener">Veja como se faz (vídeo de 3 minutos)\x3c/a>.\x3c/p>\x3c/div>`}
+   ${aprovar?(p.conheceu?`<p class="full small" style="margin:0"><b>Como teve conhecimento do projeto:\x3c/b> ${esc(p.conheceu)}${p.conheceuQual?` (${esc(p.conheceuQual)})`:""}\x3c/p>`:""):fld("Como tomou conhecimento deste projeto?",sel("conheceu",CONHECEU,p.conheceu||"","Escolha uma opção")+`<input id="i-conheceuQual" name="conheceuQual" type="text" maxlength="120" value="${esc(p.conheceuQual||"")}" placeholder="Qual? (opcional)" aria-label="Qual?" style="margin-top:8px" hidden>`,true,"Se foi por mais do que uma forma, escolha a que o trouxe até aqui. Usamos a resposta só em números, para dar retorno à coordenação nacional do Programa Nacional de Saúde Escolar.")}
    ${fld("Escola",sel("escola",[...S.escolas.map(e=>[e.id,e.nome]),["__nova","A minha escola ainda não está na rede"]],sug?sug.id:(p.escola||"__nova")),true)}
    ${fld("Nome da escola nova",inp("escolaNome",p.escolaNome,"text",'placeholder="Só se a escola ainda não está na rede"'),true)}
    ${fld("Agrupamento",inp("agrupamento",p.agrupamento))}${fld("Freguesia",inp("freguesia",p.freguesia))}
@@ -2258,14 +2297,16 @@ function formInscricao(p){
     if(!needDb(1))return false;
     const d={escola:fd.get("escola"),escolaNome:(fd.get("escolaNome")||"").trim(),agrupamento:(fd.get("agrupamento")||"").trim(),freguesia:(fd.get("freguesia")||"").trim(),turma:(fd.get("turma")||"").trim(),alunos:+fd.get("alunos")||0,nivel:fd.get("nivel"),ciclo:fd.get("ciclo")};
     if(d.escola==="__nova"&&!d.escolaNome)fail("Escreva o nome da escola nova.");
+    if(!aprovar&&!fd.get("conheceu")){const c=$("#i-conheceu");c&&c.focus();fail("Diga-nos como tomou conhecimento deste projeto.")}
+    if(!aprovar&&fd.get("conheceu")==="Outra forma"&&!(fd.get("conheceuQual")||"").trim()){const c=$("#i-conheceuQual");c&&c.focus();fail("Diga-nos de que forma conheceu o projeto.")}
     if(!d.turma)fail("Indique a turma.");
     if(!aprovar&&!(fd.get("contactoNome")||"").trim())fail("Escreva o seu nome.");
     if(!aprovar&&!/@/.test(fd.get("contactoEmail")||""))fail("Escreva o seu e-mail, para receber o código da escola.");
     if(!aprovar&&!fd.get("rgpd"))fail("Para se inscrever, aceite o tratamento dos dados.");
-    if(!aprovar){Object.assign(d,{contactoNome:(fd.get("contactoNome")||"").trim(),contactoEmail:(fd.get("contactoEmail")||"").trim(),obs:fd.get("obs")||"",consentimento:now(),estado:"Pendente",autor:ME.id,criado:now(),anoLetivo:anoLetivo()});
+    if(!aprovar){Object.assign(d,{contactoNome:(fd.get("contactoNome")||"").trim(),contactoEmail:(fd.get("contactoEmail")||"").trim(),conheceu:fd.get("conheceu"),conheceuQual:QUAL_CONHECEU[fd.get("conheceu")]?(fd.get("conheceuQual")||"").trim():"",obs:fd.get("obs")||"",consentimento:now(),estado:"Pendente",autor:ME.id,criado:now(),anoLetivo:anoLetivo()});
       if(d.escola==="__nova"&&!formInscricao.novaOk){const pr=escolaParecida(d.escolaNome);if(pr){formInscricao.novaOk=1;const se=$("#i-escola");if(se)se.value=pr.id;fail(`Já está na rede a ${pr.nome}. Se for a sua, carregue outra vez em Inscrever. Se for outra escola, volte a escolher «A minha escola ainda não está na rede».`)}}
       formInscricao.novaOk=0;let r=null;
-      try{r=JSON.parse(await __mms.call("inscrever",{auth:__mms.AUTH(),dados:d}))}catch(e){const m=errTxt(e);if(!/desconhecido|not a function|inscrever/i.test(m))fail(m)}
+      try{r=JSON.parse(await __mms.call("inscrever",{auth:__mms.AUTH(),dados:{...d,obs:(d.obs.slice(0,380)+` [Conheceu: ${d.conheceu.replace(/[|\]]/g," ")}|${d.conheceuQual.replace(/[|\]]/g," ")}]`).trim()}}))}catch(e){const m=errTxt(e);if(!/desconhecido|not a function|inscrever/i.test(m))fail(m)}
       if(r){
         if(!isAdmin()){__mms.setAcesso(r.acesso);__mms.setNome(d.contactoNome);ME.name=d.contactoNome;NAMES[ME.id]=d.contactoNome;fecharConvite(false);
           if(r.codigo){__mms.setCodigo(r.codigo);await __mms.load().catch(()=>{});try{await put("membros/"+ME.id,{nome:d.contactoNome,papel:(MEMBRO()||{}).papel||"professor",escola:r.escolaId,desde:(MEMBRO()||{}).desde||now(),consentimento:now(),creditos:!!(MEMBRO()||{}).creditos})}catch(e){}}}
@@ -2337,9 +2378,9 @@ function vPrivacidade(){
   return `<div class="view-head"><div><p class="eyebrow">Informação sobre dados pessoais\x3c/p><h2>Privacidade e proteção de dados\x3c/h2><p>Como o portal do Mercado À Mão de Semear trata os dados de quem participa.\x3c/p>\x3c/div>\x3c/div>
   <article style="max-width:760px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;padding:22px 24px;line-height:1.55">
   ${sec("Quem é responsável",`<p>A coordenação do projeto Mercado À Mão de Semear. Contacto para questões sobre dados: ${contacto}.\x3c/p>`)}
-  ${sec("Que dados recolhemos",`<ul style="margin:0 0 0 18px"><li><b>Professores e coordenadores:\x3c/b> nome, escola e perfil. O nome só aparece publicamente na página de co-autores se a pessoa o autorizar no seu perfil.\x3c/li><li><b>Inscrições:\x3c/b> nome e e-mail do professor, escola, turma, ano e número de alunos.\x3c/li><li><b>Atividades:\x3c/b> datas, turmas, número de alunos e famílias, observações e dificuldades.\x3c/li><li><b>Evidências:\x3c/b> fotografias, vídeos ou documentos e a sua descrição.\x3c/li>\x3c/ul><p style="margin-top:6px">O portal conta quantas vezes cada ficha e cada recurso é consultado ou descarregado e por que escola. Não regista o nome de quem consultou.\x3c/p><p style="margin-top:6px">Não recolhemos nomes nem outros dados pessoais dos alunos. Não são aceites fotografias com crianças identificáveis.\x3c/p>`)}
+  ${sec("Que dados recolhemos",`<ul style="margin:0 0 0 18px"><li><b>Professores e coordenadores:\x3c/b> nome, escola e perfil. O nome só aparece publicamente na página de co-autores se a pessoa o autorizar no seu perfil.\x3c/li><li><b>Inscrições:\x3c/b> nome e e-mail do professor, escola, turma, ano, número de alunos e forma como teve conhecimento do projeto.\x3c/li><li><b>Atividades:\x3c/b> datas, turmas, número de alunos e famílias, observações e dificuldades.\x3c/li><li><b>Evidências:\x3c/b> fotografias, vídeos ou documentos e a sua descrição.\x3c/li>\x3c/ul><p style="margin-top:6px">O portal conta quantas vezes cada ficha e cada recurso é consultado ou descarregado e por que escola. Não regista o nome de quem consultou.\x3c/p><p style="margin-top:6px">Não recolhemos nomes nem outros dados pessoais dos alunos. Não são aceites fotografias com crianças identificáveis.\x3c/p>`)}
   ${sec("Para quê",`<p>Exclusivamente para gerir o projeto, acompanhar a implementação das atividades nas escolas, melhorar o manual e elaborar os relatórios de avaliação (escola, agrupamento, freguesia e projeto).\x3c/p>`)}
-  ${sec("Quem tem acesso",`<ul style="margin:0 0 0 18px"><li>Qualquer visitante vê a lista das fichas e dos recursos, o calendário e os parceiros. Para os abrir é preciso inscrição.\x3c/li><li>Os professores com o código da sua escola veem e gerem os registos da sua escola. Das outras escolas veem só o que já foi validado, sem nomes.\x3c/li><li>Só a coordenação vê os contactos e as inscrições. Quando alguém se inscreve numa escola que já está na rede, o nome e o e-mail são enviados aos colegas dessa escola que já usam o portal.\x3c/li>\x3c/ul><p style="margin-top:6px">Os dados não são vendidos nem cedidos a terceiros. Os relatórios podem ser partilhados com as escolas, a Unidade Local de Saúde e os parceiros do projeto.\x3c/p>`)}
+  ${sec("Quem tem acesso",`<ul style="margin:0 0 0 18px"><li>Qualquer visitante vê a lista das fichas e dos recursos, o calendário e os parceiros. Para os abrir é preciso inscrição.\x3c/li><li>Os professores com o código da sua escola veem e gerem os registos da sua escola. Das outras escolas veem só o que já foi validado, sem nomes.\x3c/li><li>Só a coordenação vê os contactos e as inscrições. Quando alguém se inscreve numa escola que já está na rede, o nome e o e-mail são enviados aos colegas dessa escola que já usam o portal.\x3c/li>\x3c/ul><p style="margin-top:6px">Os dados não são vendidos nem cedidos a terceiros. Os relatórios podem ser partilhados com as escolas, a Unidade Local de Saúde e os parceiros do projeto. A forma como cada escola conheceu o projeto é comunicada à coordenação nacional do Programa Nacional de Saúde Escolar só em números, sem nomes de pessoas.\x3c/p>`)}
   ${sec("Onde ficam guardados",`<p>Numa conta Google do projeto, protegida com verificação em dois passos. Os ficheiros não têm links públicos e só podem ser vistos através do portal.\x3c/p>`)}
   ${sec("Durante quanto tempo",`<p>Até ao final do ano letivo seguinte àquele em que foram recolhidos. Depois, as evidências, os pedidos e os contactos são apagados e os nomes retirados dos registos. Ficam apenas os números que fazem parte dos relatórios.\x3c/p>`)}
   ${sec("Os seus direitos",`<p>Pode pedir a consulta, correção ou eliminação dos seus dados, ou retirar o consentimento, contactando ${contacto}. Pode também apresentar reclamação à Comissão Nacional de Proteção de Dados (<a href="https:/\/www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt\x3c/a>).\x3c/p>`)}
@@ -2904,6 +2945,8 @@ document.addEventListener("click",async e=>{
     case"entrar-coord":formCoord();break;
     case"sair-coord":__mms.setAdmin(null);ME.isOwner=false;closeModal();toast("Saiu da coordenação.");__mms.load().catch(()=>{});render();break;
     case"ver-video":verVideo();break;
+    case"adesoes-ler":adesErro="";ADES=null;render();break;
+    case"adesoes-ano":adesAno=b.dataset.ano||"";render();break;
     case"inscricao":if(needDb(1))formInscricao();break;
     case"copiar-codigo":try{await navigator.clipboard.writeText(b.dataset.cod);toast("Código copiado.")}catch(x){toast("Selecione o código e copie-o.",1)}break;
     case"aprovar-pedido":formInscricao(byId("pedidos",id));break;
@@ -2948,6 +2991,7 @@ document.addEventListener("change",async e=>{
   if(t.name==="selorg"){contactList().filter(c=>c.org===t.dataset.org).forEach(c=>t.checked?SELC.add(c.k):SELC.delete(c.k));selSync();return}
   const map={"f-disc":"disc","f-tema":"tema","f-mes":"mes","f-din":"din","f-esc":"esc","f-estado":"estado","f-turma":"turma","f-tipo":"tipo","f-repid":"repId","f-ta":"ta"};
   if(map[t.id]){F[map[t.id]]=t.value;if(t.id==="f-esc"){F.escTocado=1;F.turma="";F.turmas=[];try{localStorage.setItem("mms-filtros2",JSON.stringify({ano:F.ano,esc:F.esc}))}catch(x){}}render();return}
+  if(t.id==="i-conheceu"){const q=$("#i-conheceuQual"),dica=QUAL_CONHECEU[t.value];if(q){q.hidden=!dica;q.placeholder=dica||"";q.setAttribute("aria-label",dica||"Qual?");if(!dica)q.value=""}return}
   if(t.id==="i-tipo"&&$("#sug-ajuda")){$("#sug-ajuda").textContent=SUG_AJUDA[t.value]||"";return}
   if(t.id==="i-escola"&&$("#turmas-box")){const keep=[...document.querySelectorAll('#turmas-box input[name="turmas"]:checked')].map(x=>x.value);$("#turmas-box").innerHTML=turmasChecks(t.value,keep);return}
   if(t.id==="i-modelo"){const m=MODELOS.find(x=>x.k===t.value);if(m){$("#i-assunto").value=m.assunto;$("#i-corpo").value=m.corpo}return}
