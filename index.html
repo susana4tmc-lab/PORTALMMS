@@ -425,6 +425,7 @@ main:has(.hero){gap:16px}
 .hero .q{font-size:1.08rem;margin-top:8px}
 .hero .lead{font-size:.98rem;margin-top:8px}
 .hero .mais-links{margin-top:8px}
+@media(max-width:700px){.row.prop{display:block}.row.prop>*{margin-bottom:8px}.row.prop .actions{display:flex;flex-wrap:wrap;gap:8px}}
 .plogo{background:#fff;border:1px solid #e6dcc8;border-radius:12px;height:112px;padding:12px 16px;display:grid;place-items:center;margin-bottom:4px}.plogo img{max-width:min(100%,230px);max-height:86px;object-fit:contain;display:block}
 .vcard{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--green);border-radius:16px;padding:8px 18px 8px 8px;margin-top:14px;cursor:pointer;max-width:100%}
 .vcard:hover{background:var(--green-soft)}
@@ -753,7 +754,7 @@ function render(){
   renderNav();
   const r=route(); let html="";
   if(r.startsWith("ficha-")){html=vFicha(r.slice(6));if(dbState==="ok"&&byId("manual",r.slice(6)))temAcesso()&&__mms.uso("ficha:"+r.slice(6)+":ver")}
-  else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
+  else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,"ser-parceiro":vSerParceiro,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
   $("#main").innerHTML=statusLine()+html;hydrateImgs($("#main"));
   if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
@@ -835,7 +836,7 @@ function vInicio(){
   \x3c/section>`:""}
   \x3c/div>
   ${S.config.folhaVerde||isAdmin()?`<section aria-labelledby="folha-t" style="margin:0 0 22px;padding:18px 20px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-    ${folhaImg(64)}<div style="flex:1;min-width:240px"><h2 id="folha-t" style="margin:0 0 6px;font-size:22px">Sabe o que significa a folha verde?\x3c/h2><p style="margin:0">É o logótipo biológico da União Europeia: garante que um produto foi produzido segundo as regras da agricultura biológica e certificado por um organismo de controlo. Procure-a nas suas compras. Uma mensagem que partilhamos com a Agrobio.\x3c/p>${isAdmin()?`<p class="small" style="margin-top:8px"><button type="button" class="linkbtn small" data-act="folha-verde">${S.config.folhaVerde?"Mudar a imagem da folha verde":"Carregar a imagem oficial da folha verde (só a coordenação vê este aviso)"}\x3c/button>\x3c/p>`:""}\x3c/div>
+    ${folhaImg(64)}<div style="flex:1;min-width:240px"><h2 id="folha-t" style="margin:0 0 6px;font-size:22px">Sabe o que significa a folha verde?\x3c/h2><p style="margin:0">É o logotipo biológico da União Europeia: garante que um produto foi produzido segundo as regras da agricultura biológica e certificado por um organismo de controlo. Procure-a nas suas compras. Uma mensagem que partilhamos com a Agrobio.\x3c/p>${isAdmin()?`<p class="small" style="margin-top:8px"><button type="button" class="linkbtn small" data-act="folha-verde">${S.config.folhaVerde?"Mudar a imagem da folha verde":"Carregar a imagem oficial da folha verde (só a coordenação vê este aviso)"}\x3c/button>\x3c/p>`:""}\x3c/div>
   \x3c/section>`:""}
   ${fotosIni.length>=2?`<section aria-labelledby="fx-t"><div class="view-head" style="margin-bottom:10px"><h2 id="fx-t" style="font-size:1.5rem">Das hortas da rede\x3c/h2><a href="#evidencias" class="small">Ver todas as evidências\x3c/a>\x3c/div><div class="faixa-ev">${fotosIni.map(e=>`<img data-asset="${esc(e.asset)}" alt="${esc(e.descricao||"Evidência de uma atividade")}" loading="lazy">`).join("")}\x3c/div>\x3c/section>`:""}
   <section class="grid g-2">
@@ -856,7 +857,7 @@ function parceriasInicio(){
     ${L.length?`<ul class="parc-logos">${L.map(p=>`<li title="${esc(p.nome)}"><img src="${p.logo}" alt="${esc(p.nome)}">\x3c/li>`).join("")}\x3c/ul>`:""}
   \x3c/section>
   <section class="bio-faixa">
-    <img src="${FOLHA_UE}" alt="Logótipo europeu da agricultura biológica (folha verde)">
+    <img src="${FOLHA_UE}" alt="Logotipo europeu da agricultura biológica (folha verde)">
     <div><b>Mercado biológico · Rede de Mercados AGROBIO\x3c/b>
     <p>Sabe o que significa a folha verde? É o símbolo europeu da agricultura biológica: garante que o produto foi produzido e certificado como biológico.\x3c/p>\x3c/div>
   \x3c/section>`;
@@ -1020,10 +1021,10 @@ function vFicha(id){
 const IMGS={};function hydrateImgs(root){return Promise.all([...(root||document).querySelectorAll("img[data-asset]:not([src])")].map(async im=>{const id=im.dataset.asset;try{if(!IMGS[id])IMGS[id]=__mms.getFile(id).then(b=>URL.createObjectURL(b));im.src=await IMGS[id]}catch(e){delete IMGS[id];im.alt="Imagem indisponível"}}))}
 async function inlineAssets(html){const ids=[...new Set([...html.matchAll(/data-asset="([^"]+)"/g)].map(m=>m[1]))];const map={};await Promise.all(ids.map(async id=>{try{const b=await __mms.getFile(id);map[id]=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}catch(e){}}));return html.replace(/<img([^>]*?)data-asset="([^"]+)"/g,(m,a,id)=>map[id]?`<img${a}src="${map[id]}"`:m)}
 function logoOuNome(p,h){return p.logo?`<img src="${p.logo}" alt="${esc(p.nome)}" title="${esc(p.nome)}" onerror="this.replaceWith(document.createTextNode(this.alt))" style="height:${h}px;max-width:${Math.round(h*2.6)}px;object-fit:contain">`:`<span style="font-weight:700;font-size:${Math.max(10,Math.round(h*.32))}px;color:#2e2418;border:1.5px solid #ddd3bf;border-radius:8px;padding:3px 7px;white-space:nowrap;display:inline-block">${esc(p.nome)}\x3c/span>`}
-function folhaImg(h){const f=S.config&&S.config.folhaVerde;return f?`<img src="${f}" alt="Logótipo biológico da União Europeia (folha verde)" style="height:${h}px;width:auto;flex:none">`:""}
+function folhaImg(h){const f=S.config&&S.config.folhaVerde;return f?`<img src="${f}" alt="Logotipo biológico da União Europeia (folha verde)" style="height:${h}px;width:auto;flex:none">`:""}
 function folhaRodape(h,fs){return S.config&&S.config.folhaVerde?`<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;font-size:${fs}px;color:#2e2418">${folhaImg(h)}<span><b>Procure a folha verde:\x3c/b> produto biológico certificado\x3c/span>\x3c/div>`:""}
 function formFolha(){
-  openModal("Folha verde (logótipo biológico da UE)",`<div class="full"><p class="small">Use o ficheiro oficial, sem alterar cores nem proporções. A folha aparece na página de entrada e no rodapé dos cartazes, sempre como informação, e nunca junto de produtos que não sejam certificados.\x3c/p>${S.config.folhaVerde?`<p style="margin:8px 0">${folhaImg(60)}\x3c/p>`:""}\x3c/div>
+  openModal("Folha verde (logotipo biológico da UE)",`<div class="full"><p class="small">Use o ficheiro oficial, sem alterar cores nem proporções. A folha aparece na página de entrada e no rodapé dos cartazes, sempre como informação, e nunca junto de produtos que não sejam certificados.\x3c/p>${S.config.folhaVerde?`<p style="margin:8px 0">${folhaImg(60)}\x3c/p>`:""}\x3c/div>
    ${fld("Imagem oficial",`<input type="file" name="folha" accept="image/png,image/jpeg,image/svg+xml,image/webp">`,true,"PNG ou SVG.")}
    ${S.config.folhaVerde?`<label class="full small"><input type="checkbox" name="retirar" value="1"> Retirar a folha verde do portal e dos cartazes\x3c/label>`:""}`,
   async fd=>{if(fd.get("retirar")){await put("config/projeto",{folhaVerde:""},"update");toast("Folha verde retirada.");return}
@@ -1235,24 +1236,27 @@ function vContactos(){
 function vParceiros(){
   let P=S.parceiros.filter(p=>!p.inativo||isAdmin()).sort((a,b)=>a.nome.localeCompare(b.nome));
   if(F.pt)P=P.filter(p=>p.tipo===F.pt);
+  const zonas=[...new Set(S.parceiros.filter(p=>!p.inativo||isAdmin()).map(distDe).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  if(F.pd&&zonas.includes(F.pd))P=P.filter(p=>distDe(p)===F.pd||p.alcance==="Em todo o país");
   const q=F.q.trim().toLowerCase(); if(q)P=P.filter(p=>[p.nome,p.tipo,p.descricao,(p.areas||[]).join(" "),p.freguesia,p.morada,(p.contactos||[]).map(c=>[c.nome,c.contributo].join(" ")).join(" ")].join(" ").toLowerCase().includes(q));
   const tipos=[...new Set(S.parceiros.map(p=>p.tipo))].sort();
   const fregs={};S.parceiros.filter(p=>!p.inativo).forEach(p=>{const k=p.freguesia||"Sem freguesia";(fregs[k]=fregs[k]||{});(fregs[k][p.tipo]=fregs[k][p.tipo]||[]).push(p)});
   S.escolas.forEach(e=>{const k=e.freguesia||"Sem freguesia";(fregs[k]=fregs[k]||{});(fregs[k]["Escolas"]=fregs[k]["Escolas"]||[]).push({nome:e.nome})});
   return `<div class="view-head"><div><p class="eyebrow">Comunidade\x3c/p><h2>Parceiros da comunidade\x3c/h2><p>As entidades parceiras do projeto. A colaboração de cada parceiro nas atividades só aparece aqui depois de combinada com ele.\x3c/p>\x3c/div>
     <div class="actions">${isAdmin()?`<a class="btn ghost" href="#contactos">Todos os contactos\x3c/a><button class="btn green" data-act="novo-parceiro">Adicionar parceiro ou recurso local\x3c/button>`:`${__mms.LS.get("mms-codigo")?`<button class="btn ghost" data-act="nova-sugestao" data-tipo="Necessidade">Sugerir um parceiro\x3c/button>`:""}<button class="btn green" data-act="quero-parceiro">Quero ser parceiro\x3c/button>`}\x3c/div>\x3c/div>
-  ${isAdmin()?candidaturasSection():`<div class="callout green" style="margin-bottom:14px"><p><b>Representa uma entidade, um produtor, uma associação ou é voluntário?\x3c/b> Pode propor-se como parceiro do projeto. A coordenação entra em contacto para combinar a colaboração com as escolas. Nada é publicado antes disso.\x3c/p>\x3c/div>`}
+  ${isAdmin()?candidaturasSection():`<div class="callout green" style="margin-bottom:14px"><p><b>Representa uma entidade, um produtor, uma associação ou é voluntário?\x3c/b> Pode propor-se como parceiro do projeto. A coordenação entra em contacto para combinar a colaboração com as escolas. Nada é publicado antes disso.\x3c/p><p class="small" style="margin-top:6px">A sua escola conhece alguém que podia ser parceiro? <button type="button" class="linkbtn small" data-act="copiar-link-parc">Copie o link do formulário\x3c/button> e envie-lho.\x3c/p>\x3c/div>`}
   <section class="panel"><h3>Mapa comunitário por território\x3c/h3><p class="small muted" style="margin:4px 0 10px">O que existe em cada freguesia: parceiros, espaços, hortas, produtores e escolas.\x3c/p>
     <div class="terr">${Object.keys(fregs).sort().map(fr=>`<div class="t"><b style="font-family:var(--font-display)">${esc(fr)}\x3c/b>${Object.keys(fregs[fr]).sort().map(t=>`<p class="eyebrow" style="margin-top:8px">${esc(t)} · ${fregs[fr][t].length}\x3c/p><ul>${fregs[fr][t].map(p=>`<li>${esc(p.nome)}${p.morada?` <a class="small" href="https:/\/www.openstreetmap.org/search?query=${encodeURIComponent(p.morada)}" target="_blank" rel="noopener">mapa ↗\x3c/a>`:""}\x3c/li>`).join("")}\x3c/ul>`).join("")}\x3c/div>`).join("")}\x3c/div>\x3c/section>
   <div class="filters"><input type="search" id="f-q" placeholder="Procurar parceiro, área de colaboração…" value="${esc(F.q)}" aria-label="Procurar parceiros">\x3c/div>
   <div class="chips"><button class="chip" data-pt="" aria-pressed="${!F.pt}">Todos\x3c/button>${tipos.map(t=>`<button class="chip" data-pt="${esc(t)}" aria-pressed="${F.pt===t}">${esc(t)}\x3c/button>`).join("")}\x3c/div>
-  ${P.length?`<div class="grid g-3">${P.map(p=>{const n=S.atividades.filter(a=>(a.parceiros||[]).includes(p.id)).length;return`<div class="pcard">${p.logo?`<div class="plogo"><img src="${p.logo}" alt="Logótipo: ${esc(p.nome)}" loading="lazy" onerror="this.parentNode.remove()">\x3c/div>`:""}<div class="top-row"><strong style="font-family:var(--font-display);font-weight:600;font-size:1.08rem">${esc(p.nome)}\x3c/strong><span class="tag">${esc(p.tipo)}\x3c/span>\x3c/div>${p.inativo?`<p class="small"><span class="tag no">Indisponível\x3c/span> <span class="muted">Só a coordenação vê este parceiro.\x3c/span>\x3c/p>`:""}
-    ${p.descricao?`<p class="small">${esc(p.descricao)}\x3c/p>`:""}
+  ${zonas.length>1?`<div class="chips" aria-label="Filtrar por zona do país"><button class="chip" data-act="parc-zona" data-pd="" aria-pressed="${!F.pd}">Todo o país\x3c/button>${zonas.map(z=>`<button class="chip" data-act="parc-zona" data-pd="${esc(z)}" aria-pressed="${F.pd===z}">${esc(z)}\x3c/button>`).join("")}\x3c/div>`:""}
+  ${P.length?`<div class="grid g-3">${P.map(p=>{const n=S.atividades.filter(a=>(a.parceiros||[]).includes(p.id)).length;return`<div class="pcard">${p.logo?`<div class="plogo"><img src="${p.logo}" alt="Logotipo: ${esc(p.nome)}" loading="lazy" onerror="this.parentNode.remove()">\x3c/div>`:""}<div class="top-row"><strong style="font-family:var(--font-display);font-weight:600;font-size:1.08rem">${esc(p.nome)}\x3c/strong><span class="tag">${esc(p.tipo)}\x3c/span>\x3c/div>${p.inativo?`<p class="small"><span class="tag no">Indisponível\x3c/span> <span class="muted">Só a coordenação vê este parceiro.\x3c/span>\x3c/p>`:""}
+    ${p.descricao?`<p class="small">${esc(p.descricao)}\x3c/p>`:""}${p.ligacao?`<p class="small"><b>Ambiente e saúde:\x3c/b> ${esc(p.ligacao)}\x3c/p>`:""}
     ${isAdmin()?`<p class="small"><span class="tag ${p.ajudaAtiva?"ok":"wait"}">${p.ajudaAtiva?"Ajuda na comunidade ativa":"Ajuda na comunidade por ativar"}\x3c/span> <span class="muted">${p.ajudaAtiva?"As escolas veem as atividades e os contactos deste parceiro.":"Só a coordenação vê o que está abaixo."}\x3c/span>\x3c/p>`:""}
     ${p.ajudaAtiva||isAdmin()?`${(p.areas||[]).length?`<div class="chips">${p.areas.map(a=>`<span class="tag ok">${esc(a)}\x3c/span>`).join("")}\x3c/div>`:""}
     <div class="colabora"><p class="eyebrow">Colabora nas atividades\x3c/p>${fichasParceiro(p).map(nn=>{const f=ficha(nn);return `<a href="#ficha-${fid(nn)}" class="small"><span class="tag info">Ficha ${nn}\x3c/span> ${esc(f?f.titulo:"")}\x3c/a>`}).join("")||`<span class="small muted">Atividades a definir pela coordenação\x3c/span>`}\x3c/div>
     ${quemContactar(p)}`:""}
-    <p class="small muted">${esc(p.freguesia||"")}${n?` · presente em ${n} ${n===1?"atividade":"atividades"}`:""}\x3c/p>
+    <p class="small muted">${esc(zonaTxt(p))}${n?` · presente em ${n} ${n===1?"atividade":"atividades"}`:""}\x3c/p>
     ${isAdmin()?`<div class="actions">${isAdmin()&&contactList().some(c=>c.org===p.nome)?`<button class="btn sm" data-act="email" data-org="${esc(p.nome)}">Escrever e-mail\x3c/button>`:""}<button class="btn sm ghost" data-act="editar-parceiro" data-id="${p.id}">Editar pessoas e contributos\x3c/button><button class="btn sm ${p.ajudaAtiva?"ghost":"green"}" data-act="ajuda-ativa" data-id="${p.id}">${p.ajudaAtiva?"Desativar ajuda na comunidade":"Ativar ajuda na comunidade"}\x3c/button>\x3c/div>`:""}\x3c/div>`}).join("")}\x3c/div>`
   :`<div class="empty"><b>Nenhum parceiro com estes filtros.\x3c/b>\x3c/div>`}`;
 }
@@ -2041,17 +2045,20 @@ function formParceiro(p){
    ${fld("Nome",inp("nome",p.nome),true)}
    ${fld("Tipo",sel("tipo",TIPOS_PARC,p.tipo))}
    ${fld("Freguesia",inp("freguesia",p.freguesia))}
+   ${fld("Concelho",inp("concelho",p.concelho||(p.freguesia==="Loures"?"Loures":"")))}${fld("Distrito ou região",sel("distrito",DISTRITOS,distDe(p),"Por indicar"))}
+   ${fld("Onde pode colaborar",sel("alcance",ALCANCES,p.alcance||"","Por indicar"),true)}
    ${fld("Morada (para o mapa)",inp("morada",p.morada),true)}
    ${fld("Contacto geral",inp("contacto",p.contacto),true,"E-mail ou telefone institucional")}
    <div class="fld full"><span class="lbl">Pessoas de contacto e o que cada uma pode trazer\x3c/span><div id="pessoas">${[...(p.contactos||[]),{}].map(pessoaRow).join("")}\x3c/div><button type="button" class="btn sm ghost" data-act="add-pessoa">+ Acrescentar pessoa\x3c/button>\x3c/div>
    ${fld("Áreas de colaboração",inp("areas",(p.areas||[]).join(", ")),true,"Separadas por vírgulas: compostagem, sementes, transporte…")}
    ${fld("Atividades (fichas) em que colabora",checks("fichas",S.manual.slice().sort((a,b)=>a.n-b.n).map(f=>[String(f.n),String(f.n)]),(p.fichas||[]).map(String)),true)}
    ${fld("Descrição",ta("descricao",p.descricao,"O que oferece às escolas"),true)}
+   ${fld("Ligação ao ambiente e à saúde",ta("ligacao",p.ligacao),true)}
    ${isAdmin()?fld("Posição do logotipo nos cartazes",inp("ordem",p.ordem??"","number",'min="1" max="99" placeholder="Ex.: 1 = primeiro"'),false,"Os números mais baixos aparecem primeiro. Em branco, segue a ordem habitual."):""}
    ${fld("Logotipo (para os cartazes)",`${p.logo?`<div style="display:flex;gap:12px;align-items:center;margin-bottom:6px"><img src="${p.logo}" alt="" style="height:48px;max-width:160px;object-fit:contain;background:#fff;border-radius:6px;padding:4px"><label class="small"><input type="checkbox" name="semlogo" value="1"> Retirar logotipo\x3c/label>\x3c/div>`:""}<input type="file" name="logofile" accept="image/png,image/jpeg,image/webp,image/svg+xml">`,true,"PNG, JPG ou SVG. Fundo transparente fica melhor.")}
    ${isAdmin()?`<div class="full callout"><label class="checks" style="border:0;padding:0"><label><input type="checkbox" name="fixo" value="1" ${p.fixo?"checked":""}>Parceria fixa do mercado (aparece sempre na entrada e nos cartazes)\x3c/label><label><input type="checkbox" name="inativo" value="1" ${p.inativo?"checked":""}>Indisponível para as escolas\x3c/label>\x3c/label><p class="small muted" style="margin-top:4px">Deixa de aparecer em Parceiros e nas fichas, mas continua nos Contactos da coordenação. Pode voltar a ativá-lo quando quiser.\x3c/p>\x3c/div>`:""}
    ${p.id&&isAdmin()?`<div class="full"><button type="button" class="linkbtn small" style="color:var(--bad)" data-act="apagar-parceiro" data-id="${p.id}">Apagar definitivamente (sai também dos Contactos)\x3c/button>\x3c/div>`:""}`,
-  async fd=>{if(!needDb())return false;const d={nome:(fd.get("nome")||"").trim(),tipo:fd.get("tipo"),freguesia:(fd.get("freguesia")||"").trim(),morada:(fd.get("morada")||"").trim(),contacto:(fd.get("contacto")||"").trim(),contactos:lerPessoas(fd),areas:String(fd.get("areas")||"").split(",").map(x=>x.trim()).filter(Boolean),fichas:fd.getAll("fichas").map(Number),descricao:fd.get("descricao")||""};
+  async fd=>{if(!needDb())return false;const d={nome:(fd.get("nome")||"").trim(),tipo:fd.get("tipo"),freguesia:(fd.get("freguesia")||"").trim(),concelho:(fd.get("concelho")||"").trim(),distrito:fd.get("distrito")||"",alcance:fd.get("alcance")||"",ligacao:(fd.get("ligacao")||"").trim(),morada:(fd.get("morada")||"").trim(),contacto:(fd.get("contacto")||"").trim(),contactos:lerPessoas(fd),areas:String(fd.get("areas")||"").split(",").map(x=>x.trim()).filter(Boolean),fichas:fd.getAll("fichas").map(Number),descricao:fd.get("descricao")||""};
     if(isAdmin()){d.fixo=fd.get("fixo")==="1";d.inativo=fd.get("inativo")==="1"&&!d.fixo;if(d.fixo&&!p.ordem)d.ordem=50}
     d.logo=fd.get("semlogo")==="1"?"":(p.logo||"");const lf=fd.get("logofile");if(lf&&lf.size){try{d.logo=await imgToData(lf)}catch(e){fail("Não foi possível ler a imagem do logotipo.")}}
     if(!d.nome)fail("Indique o nome.");
@@ -2156,64 +2163,109 @@ function mailtoUrl(){const fd=new FormData($("#mform"));const em=[...new Set(ema
  
 function novoCodigo(nome){return (String(nome||"ESC").normalize("NFD").replace(/^(EB|Escola Básica|Escola|JI|Jardim de Infância)\s+(d[aeo]s?\s+)?/i,"").replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase()||"ESC")+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
 const TXT_RGPD_PARC="Os dados indicados destinam-se apenas a contactar a entidade sobre a colaboração com o projeto Mercado À Mão de Semear. São vistos só pela coordenação. Se a candidatura não avançar, são apagados no final do ano letivo. Pode pedir a consulta, correção ou eliminação dos dados à coordenação. Li e aceito.";
+const DISTRITOS=["Aveiro","Beja","Braga","Bragança","Castelo Branco","Coimbra","Évora","Faro","Guarda","Leiria","Lisboa","Portalegre","Porto","Santarém","Setúbal","Viana do Castelo","Vila Real","Viseu","Região Autónoma dos Açores","Região Autónoma da Madeira"];
+const ALCANCES=["No meu concelho","No meu distrito e arredores","Em todo o país"];
+const CONTRIBUTOS=["Visitas ao nosso espaço","Sessões ou oficinas com os alunos","Sementes, plantas ou composto","Produtos para provar ou para o mercado","Presença no dia do mercado","Materiais ou equipamento","Apoio técnico à horta","Transporte ou logística","Divulgação","Voluntariado","Outra"];
+const distDe=p=>p.distrito||(p.freguesia==="Loures"?"Lisboa":"");
+const zonaTxt=p=>[...new Set([p.freguesia,p.concelho,distDe(p)].filter(Boolean))].join(", ");
+const logoOk=s=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(s||"")?s:"";
+const LINK_PARC="https:"+"/\/portalmms.vercel.app/#ser-parceiro";
+function vSerParceiro(){
+  return `<div class="view-head"><div><p class="eyebrow">Rede de parceiros\x3c/p><h2>Quero ser parceiro\x3c/h2><p>O Mercado À Mão de Semear junta escolas, famílias, produtores e entidades da comunidade em torno da horta e da alimentação saudável.\x3c/p>\x3c/div>\x3c/div>
+  <section class="panel" style="max-width:720px"><h3>Como funciona\x3c/h3><ol style="margin:8px 0 14px 20px;line-height:1.6"><li>Preenche o formulário (cerca de 5 minutos). Tenha à mão o logotipo, se tiver.\x3c/li><li>A coordenação do projeto lê a proposta e entra em contacto.\x3c/li><li>Se a parceria avançar, passa a fazer parte da rede e combina com as escolas da sua zona.\x3c/li>\x3c/ol>
+  <p class="small muted" style="margin-bottom:12px">Nada é publicado antes de falarmos consigo.\x3c/p>
+  <button type="button" class="btn green" data-act="quero-parceiro">Preencher o formulário\x3c/button> <a class="btn ghost" style="margin-top:6px" href="#inicio">Conhecer o projeto\x3c/a>\x3c/section>`;
+}
+function convidarParceiro(){
+  const corpo=n=>`Olá${n?" "+n:""},\n\nO Mercado À Mão de Semear é um projeto de promoção da saúde nas escolas, em torno da horta, da alimentação saudável e da comunidade.\n\nGostávamos de contar convosco na rede de parceiros. Para isso, pedimos que preencham este formulário (cerca de 5 minutos):\n${LINK_PARC}\n\nPedimos a descrição da vossa atividade, a ligação ao ambiente e à saúde, como gostariam de colaborar, em que zona do país e o logotipo.\n\nDepois de o recebermos, entramos em contacto. Nada é publicado antes disso.\n\nCom os melhores cumprimentos,\nCoordenação do Mercado À Mão de Semear`;
+  openModal("Enviar formulário a um parceiro",`${fld("E-mail do parceiro",inp("para","","email"),true)}
+   ${fld("Assunto",inp("assunto","Convite para a rede de parceiros do Mercado À Mão de Semear"),true)}
+   ${fld("Mensagem",`<textarea name="corpo" id="i-corpo" style="min-height:260px">${esc(corpo(""))}\x3c/textarea>`,true)}
+   <div class="full"><button type="button" class="btn sm ghost" data-act="copiar-link-parc">Copiar só o link do formulário\x3c/button>\x3c/div>`,
+  async fd=>{const para=(fd.get("para")||"").trim(),as=(fd.get("assunto")||"").trim(),c=(fd.get("corpo")||"").trim();
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(para))fail("Escreva um e-mail válido.");if(!as||!c)fail("Escreva o assunto e a mensagem.");
+    try{await __mms.call("enviarEmail",{auth:__mms.AUTH(),para:[para],assunto:as,corpo:c,bcc:false})}catch(err){fail("Não foi possível enviar: "+errMsg(err))}
+    await add("mensagens",{para:[para],orgs:[],assunto:as,corpo:c,enviadoPeloPortal:true,autor:ME.id,criado:now()});
+    toast(`Formulário enviado para ${para}.`)},"O e-mail sai da conta do mercado. Pode alterar o texto antes de enviar.");
+  $("#m-ok").textContent="Enviar";
+}
 function formCandidatura(){
-  const temas=Object.keys(TEMAS);
   openModal("Quero ser parceiro",`
-   <div class="full callout green"><p class="small"><b>Obrigada pelo interesse!\x3c/b> Conte-nos quem é e como gostaria de colaborar. A coordenação entra em contacto para combinar a colaboração. Até lá, nada é publicado no portal e nenhuma escola fica a contar com o que escrever aqui.\x3c/p>\x3c/div>
-   ${fld("Nome da entidade, marca ou pessoa",inp("nome","","text",'placeholder="Ex.: Quinta das Hortas; Associação de Moradores…"'),true)}
-   ${fld("Tipo",sel("tipo",TIPOS_PARC,"Produtor local"))}
-   ${fld("Freguesia",inp("freguesia","Loures"))}
-   ${fld("O que faz ou produz",ta("descricao","","Em uma ou duas frases. Aparece na página de Parceiros se a parceria avançar."),true)}
+   <div class="full callout green"><p class="small"><b>Obrigada pelo interesse!\x3c/b> A coordenação lê a proposta e entra em contacto para combinar a colaboração. Até lá, nada é publicado no portal.\x3c/p>\x3c/div>
+   ${fld("Nome da entidade, marca ou pessoa",inp("nome","","text",'maxlength="90" placeholder="Ex.: Quinta das Hortas; Associação de Moradores…"'),true)}
+   ${fld("Tipo",sel("tipo",TIPOS_PARC,"","Escolha uma opção"),true)}
+   ${fld("Descrição da sua atividade",ta("descricao","","O que faz ou produz, em duas ou três frases."),true,"Aparece na página de Parceiros se a parceria avançar.")}
+   ${fld("De que forma está ligado ao ambiente e à saúde?",ta("ligacao","","Ex.: como produz, que cuidados tem com a terra, a água e os resíduos, o que traz à saúde de quem consome ou participa"),true)}
+   ${fld("Distrito ou região",sel("distrito",DISTRITOS,"","Escolha uma opção"))}${fld("Concelho",inp("concelho","","text",'maxlength="60"'))}
+   ${fld("Freguesia (opcional)",inp("freguesia","","text",'maxlength="80"'))}${fld("Onde pode colaborar",sel("alcance",ALCANCES,"","Escolha uma opção"))}
+   ${fld("Que contributo pretende dar ao projeto?",checks("contributos",CONTRIBUTOS,[]),true,"Pode escolher vários.")}
+   ${fld("Descreva como pensa colaborar",ta("colaboracao","","Ex.: receber duas turmas por ano na quinta; oferecer sementes na primavera; estar presente no mercado"),true)}
+   ${fld("Logotipo",`<input type="file" id="i-logofile" name="logofile" accept="image/png,image/jpeg,image/webp,image/svg+xml">`,true,"PNG, JPG ou SVG, de preferência com fundo transparente. Se não tiver, deixe em branco. Ao enviá-lo, autoriza que apareça no portal e nos cartazes do projeto se a parceria avançar.")}
    ${fld("Pessoa de contacto",inp("contactoNome"))}${fld("E-mail",inp("contactoEmail","","email"))}
    ${fld("Telefone (opcional)",inp("contactoTel"))}${fld("Site ou redes sociais (opcional)",inp("site","","text",'placeholder="www… ou @…"'))}
-   ${fld("Como gostaria de colaborar",ta("colaboracao","","Ex.: visitas à quinta, oferta de sementes ou de composto, uma sessão sobre o nosso produto, apoio no dia do mercado…"),true)}
-   ${fld("Temas que lhe interessam",checks("temas",temas,[]),true)}
-   ${S.manual.length?`<details class="full"><summary class="small"><b>Atividades do manual em que poderia ajudar (opcional)\x3c/b>\x3c/summary><div class="checks" style="flex-direction:column;align-items:stretch;margin-top:6px;max-height:220px;overflow:auto">${S.manual.slice().sort((a,b)=>a.n-b.n).map(f=>`<label style="border-radius:10px"><input type="checkbox" name="fichas" value="${f.n}">Ficha ${f.n} — ${esc(f.titulo)}\x3c/label>`).join("")}\x3c/div>\x3c/details>`:""}
+   ${fld("Escola com que já fala (opcional)",inp("escolaIndicou","","text",'maxlength="90" placeholder="Se foi uma escola que lhe enviou este formulário, diga qual"'),true)}
    <label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="rgpd" value="1" style="margin-top:3px"><span>${esc(TXT_RGPD_PARC)}\x3c/span>\x3c/label>`,
   async fd=>{if(!needDb(1))return false;
-    const g=k=>(fd.get(k)||"").trim();
-    const d={nome:g("nome"),tipo:fd.get("tipo"),freguesia:g("freguesia"),descricao:g("descricao"),contactoNome:g("contactoNome"),contactoEmail:g("contactoEmail"),contactoTel:g("contactoTel"),site:g("site"),colaboracao:g("colaboracao"),temas:fd.getAll("temas"),fichas:fd.getAll("fichas").map(Number)};
-    if(!d.nome)fail("Escreva o nome da entidade, marca ou pessoa.");
-    if(!d.contactoNome)fail("Indique a pessoa de contacto.");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contactoEmail))fail("Escreva um e-mail válido, para a coordenação poder responder.");
-    if(!d.colaboracao)fail("Conte-nos, em poucas palavras, como gostaria de colaborar.");
+    const g=(k,n)=>(fd.get(k)||"").trim().slice(0,n||160);
+    const d={nome:g("nome"),tipo:g("tipo"),descricao:g("descricao",900),ligacao:g("ligacao",900),distrito:g("distrito"),concelho:g("concelho"),freguesia:g("freguesia"),alcance:g("alcance"),contributos:fd.getAll("contributos"),colaboracao:g("colaboracao",1500),contactoNome:g("contactoNome"),contactoEmail:g("contactoEmail"),contactoTel:g("contactoTel"),site:g("site"),escolaIndicou:g("escolaIndicou")};
+    const falta=(k,m)=>{if(!d[k]){const c=$("#i-"+k);c&&c.focus();fail(m)}};
+    falta("nome","Escreva o nome da entidade, marca ou pessoa.");
+    falta("tipo","Escolha o tipo de parceiro.");
+    falta("descricao","Descreva a sua atividade em poucas palavras.");
+    falta("ligacao","Diga-nos de que forma está ligado ao ambiente e à saúde.");
+    falta("distrito","Escolha o distrito ou a região.");
+    falta("concelho","Escreva o concelho.");
+    falta("alcance","Diga-nos onde pode colaborar.");
+    if(!d.contributos.length)fail("Escolha pelo menos um tipo de contributo.");
+    falta("colaboracao","Descreva, em poucas palavras, como pensa colaborar.");
+    falta("contactoNome","Indique a pessoa de contacto.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.contactoEmail)){$("#i-contactoEmail").focus();fail("Escreva um e-mail válido, para a coordenação poder responder.")}
+    const lf=fd.get("logofile");if(lf&&lf.size){try{d.logo=logoOk(await imgToData(lf))}catch(e){fail("Não foi possível ler o logotipo. Experimente com um ficheiro PNG ou JPG.")}}
     if(!fd.get("rgpd"))fail("Para enviar, aceite o tratamento dos dados.");
     await add("candidaturas",{...d,estado:"Pendente",consentimento:now(),autor:ME.id,criado:now(),anoLetivo:anoLetivo()});
-    toast("Candidatura enviada. Obrigada! A coordenação vai entrar em contacto.");
+    toast("Proposta enviada. Obrigada! A coordenação vai entrar em contacto.");
   },"Para entidades, produtores, associações e voluntários da comunidade.");
-  $("#m-ok").textContent="Enviar candidatura";
+  $("#m-ok").textContent="Enviar proposta";
 }
 function candidaturasSection(){
   const P=S.candidaturas.filter(c=>c.estado==="Pendente").sort((a,b)=>(a.criado||"").localeCompare(b.criado||""));
   const R=S.candidaturas.filter(c=>c.estado!=="Pendente").sort((a,b)=>(b.tratado||"").localeCompare(a.tratado||"")).slice(0,6);
-  if(!P.length&&!R.length)return `<p class="small muted" style="margin:-4px 0 14px">Sem candidaturas a parceiro. Chegam quando alguém usa <b>Quero ser parceiro\x3c/b> (na entrada e nesta página).\x3c/p>`;
-  const card=c=>`<div class="row"><span class="tag ${c.estado==="Pendente"?"wait":c.estado==="Aceite"?"ok":"no"}">${esc(c.estado)}\x3c/span><div><h4>${esc(c.nome)} <span class="tag">${esc(c.tipo||"")}\x3c/span>\x3c/h4>
-     <div class="meta"><span>${esc(c.contactoNome||"")} · ${esc(c.contactoEmail||"")}${c.contactoTel?" · "+esc(c.contactoTel):""}\x3c/span>${c.freguesia?`<span>${esc(c.freguesia)}\x3c/span>`:""}<span>${fmtShort(c.criado)}\x3c/span>\x3c/div>
+  if(!P.length&&!R.length)return `<section class="panel" style="margin-bottom:14px"><h3>Propostas de parceiros\x3c/h3><p class="small muted" style="margin:4px 0 10px">Ainda não há propostas. Envie o formulário a quem quer convidar: o parceiro preenche tudo, incluindo o logotipo, e a proposta aparece aqui para decidir.\x3c/p><button type="button" class="btn sm ghost" data-act="convidar-parceiro">Enviar formulário a um parceiro\x3c/button> <button type="button" class="btn sm ghost" data-act="copiar-link-parc">Copiar link\x3c/button>\x3c/section>`;
+  const card=c=>`<div class="row prop"><span class="tag ${c.estado==="Pendente"?"wait":c.estado==="Aceite"?"ok":"no"}">${esc(c.estado)}\x3c/span><div><h4>${esc(c.nome)} <span class="tag">${esc(c.tipo||"")}\x3c/span>\x3c/h4>
+     <div class="meta"><span>${esc(c.contactoNome||"")} · ${esc(c.contactoEmail||"")}${c.contactoTel?" · "+esc(c.contactoTel):""}\x3c/span>${zonaTxt(c)?`<span>${esc(zonaTxt(c))}\x3c/span>`:""}<span>${fmtShort(c.criado)}\x3c/span>\x3c/div>
+     ${logoOk(c.logo)?`<img src="${logoOk(c.logo)}" alt="Logotipo: ${esc(c.nome)}" style="height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;margin-top:6px">`:""}
      ${c.descricao?`<p class="small" style="margin-top:4px"><b>O que faz:\x3c/b> ${esc(c.descricao)}\x3c/p>`:""}
+     ${c.ligacao?`<p class="small" style="margin-top:4px"><b>Ligação ao ambiente e à saúde:\x3c/b> ${esc(c.ligacao)}\x3c/p>`:""}
+     ${(c.contributos||[]).length?`<div class="chips" style="margin-top:4px">${c.contributos.map(t=>`<span class="tag ok">${esc(t)}\x3c/span>`).join("")}\x3c/div>`:""}
      <p class="small" style="margin-top:4px"><b>Como gostaria de colaborar:\x3c/b> ${esc(c.colaboracao||"")}\x3c/p>
+     ${c.alcance||c.escolaIndicou?`<p class="small" style="margin-top:4px">${c.alcance?`<b>Onde pode colaborar:\x3c/b> ${esc(c.alcance)}`:""}${c.alcance&&c.escolaIndicou?" · ":""}${c.escolaIndicou?`<b>Já fala com:\x3c/b> ${esc(c.escolaIndicou)}`:""}\x3c/p>`:""}
      ${(c.temas||[]).length||(c.fichas||[]).length?`<div class="chips" style="margin-top:4px">${(c.temas||[]).map(t=>`<span class="tag">${esc(t)}\x3c/span>`).join("")}${(c.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}">Ficha ${n}\x3c/a>`).join("")}\x3c/div>`:""}
      ${c.site?`<p class="small">${esc(c.site)}\x3c/p>`:""}${c.nota?`<p class="small quote">${esc(c.nota)}\x3c/p>`:""}\x3c/div>
      <div class="actions">${c.estado==="Pendente"?`<button class="btn sm ghost" data-act="email-um" data-k="c-${c.id}">Escrever e-mail\x3c/button><button class="btn sm green" data-act="aceitar-cand" data-id="${c.id}">Aceitar\x3c/button><button class="btn sm ghost" data-act="recusar-cand" data-id="${c.id}">Não avançar\x3c/button>`:c.estado==="Aceite"&&c.parceiro?`<button class="btn sm ghost" data-act="editar-parceiro" data-id="${c.parceiro}">Editar parceiro\x3c/button>${c.avisado?"":`<button class="btn sm green" data-act="aviso-cand" data-id="${c.id}">Enviar boas-vindas\x3c/button>`}`:""}\x3c/div>\x3c/div>`;
-  return `<section class="panel" style="margin-bottom:14px"><h3>Candidaturas a parceiro ${P.length?`<span class="tag wait">${P.length}\x3c/span>`:""}\x3c/h3>
-   <p class="small muted" style="margin:4px 0 6px">Fale primeiro com a entidade. Ao aceitar, o parceiro passa a aparecer na página de Parceiros só com o nome, o tipo e o que faz. A ajuda na comunidade fica desligada até a colaboração estar combinada: ative-a depois, como nos outros parceiros.\x3c/p>
-   <div class="list">${P.map(card).join("")}${R.length?`<details style="margin-top:6px"><summary class="small muted">Últimas candidaturas tratadas (${R.length})\x3c/summary><div class="list" style="margin-top:6px">${R.map(card).join("")}\x3c/div>\x3c/details>`:""}\x3c/div>\x3c/section>`;
+  return `<section class="panel" style="margin-bottom:14px"><h3>Propostas de parceiros ${P.length?`<span class="tag wait">${P.length}\x3c/span>`:""}\x3c/h3>
+   <p class="small muted" style="margin:4px 0 6px">Fale primeiro com a entidade. Ao aceitar, o parceiro passa a aparecer na página de Parceiros com o nome, o logotipo, a zona, o que faz e a ligação ao ambiente e à saúde. A ajuda na comunidade fica desligada até a colaboração estar combinada: ative-a depois, como nos outros parceiros.\x3c/p><div class="actions" style="margin:8px 0;justify-content:flex-start"><button type="button" class="btn sm ghost" data-act="convidar-parceiro">Enviar formulário a um parceiro\x3c/button> <button type="button" class="btn sm ghost" data-act="copiar-link-parc">Copiar link\x3c/button>\x3c/div>
+   <div class="list">${P.map(card).join("")}${R.length?`<details style="margin-top:6px"><summary class="small muted">Últimas propostas tratadas (${R.length})\x3c/summary><div class="list" style="margin-top:6px">${R.map(card).join("")}\x3c/div>\x3c/details>`:""}\x3c/div>\x3c/section>`;
 }
 function slugParc(nome){return String(nome||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)}
 function aceitarCandidatura(c){
   const exist=S.parceiros.find(p=>slugParc(p.nome)===slugParc(c.nome));
   openModal("Aceitar parceiro",`<div class="full"><p><b>${esc(c.nome)}\x3c/b> passa a fazer parte da rede de parceiros.\x3c/p>
    ${exist?`<div class="callout" style="margin-top:8px"><p class="small"><b>Já existe um parceiro com este nome: ${esc(exist.nome)}.\x3c/b> Ao aceitar, a pessoa de contacto é acrescentada a esse parceiro em vez de se criar outro.\x3c/p>\x3c/div>`:""}
-   <p class="small muted" style="margin-top:8px">Confirme o que aparece na página de Parceiros. Os contactos ficam só para a coordenação. As fichas e o contributo ficam por definir até ativar a ajuda na comunidade.\x3c/p>\x3c/div>
+   <p class="small muted" style="margin-top:8px">Confirme o que aparece na página de Parceiros. Os contactos ficam só para a coordenação. O tipo de contributo já fica preenchido, mas as escolas só o veem quando ativar a ajuda na comunidade.\x3c/p>\x3c/div>
    ${fld("Nome",inp("nome",exist?exist.nome:c.nome),true)}${fld("Tipo",sel("tipo",TIPOS_PARC,exist?exist.tipo:c.tipo))}${fld("Freguesia",inp("freguesia",exist?exist.freguesia:c.freguesia))}
+   ${fld("Concelho",inp("concelho",(exist&&exist.concelho)||c.concelho))}${fld("Distrito ou região",sel("distrito",DISTRITOS,(exist&&distDe(exist))||c.distrito||"","Por indicar"))}
+   ${logoOk(c.logo)?`<div class="fld full"><span class="lbl">Logotipo enviado\x3c/span><img src="${logoOk(c.logo)}" alt="" style="height:64px;max-width:200px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;align-self:flex-start"><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="uselogo" value="1" style="width:auto;flex:none" ${exist&&exist.logo?"":"checked"}> ${exist&&exist.logo?"Usar este em vez do que já está no portal":"Usar no portal e nos cartazes"}\x3c/label>\x3c/div>`:""}
    ${fld("O que faz (público)",ta("descricao",exist&&exist.descricao?exist.descricao:c.descricao),true)}
+   ${fld("Ligação ao ambiente e à saúde (público)",ta("ligacao",exist&&exist.ligacao?exist.ligacao:c.ligacao),true)}
    ${fld("Nota interna (opcional)",inp("nota","","text",'placeholder="Ex.: falámos a 16 dez; vem ao mercado de março"'),true)}`,
   async fd=>{if(!needDb())return false;
     const pessoa={nome:c.contactoNome||"",email:c.contactoEmail||"",telefone:c.contactoTel||"",contributo:"",fichas:[]};
-    const base={nome:(fd.get("nome")||"").trim()||c.nome,tipo:fd.get("tipo"),freguesia:(fd.get("freguesia")||"").trim(),descricao:fd.get("descricao")||""};
+    const lg=fd.get("uselogo")==="1"&&logoOk(c.logo)?{logo:c.logo}:{};
+    const base={nome:(fd.get("nome")||"").trim()||c.nome,tipo:fd.get("tipo"),freguesia:(fd.get("freguesia")||"").trim(),concelho:(fd.get("concelho")||"").trim(),distrito:fd.get("distrito")||"",alcance:c.alcance||(exist&&exist.alcance)||"",descricao:fd.get("descricao")||"",ligacao:(fd.get("ligacao")||"").trim(),...lg};
     let pid;
     if(exist){pid=exist.id;const cs=exist.contactos||[];await put("parceiros/"+pid,{...base,contactos:cs.some(x=>(x.email||"").toLowerCase()===pessoa.email.toLowerCase())?cs:[...cs,pessoa]},"update")}
-    else{pid=await add("parceiros",{...base,contacto:"",morada:"",contactos:[pessoa],areas:[],fichas:[],ajudaAtiva:false,candidatura:c.id,site:c.site||"",autor:ME.id,criado:now()})}
-    await put("candidaturas/"+c.id,{estado:"Aceite",parceiro:pid,nota:(fd.get("nota")||"").trim(),tratadoPor:ME.id,tratado:now()},"update");
+    else{pid=await add("parceiros",{...base,contacto:"",morada:"",contactos:[pessoa],areas:(c.contributos||[]).filter(x=>x!=="Outra"),fichas:[],ajudaAtiva:false,candidatura:c.id,site:c.site||"",autor:ME.id,criado:now()})}
+    await put("candidaturas/"+c.id,{estado:"Aceite",parceiro:pid,logo:"",nota:(fd.get("nota")||"").trim(),tratadoPor:ME.id,tratado:now()},"update");
     toast(`${base.nome} entrou na rede de parceiros.`);setTimeout(()=>avisoCandidatura({...c,parceiro:pid,nome:base.nome}),400);
   },"");
   $("#m-ok").textContent="Aceitar";
@@ -2801,7 +2853,7 @@ const LOGO_COR="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA4QAAAKlCAYAAACTyS
 const logoCor=w=>`<img src="${LOGO_COR}" alt="" style="width:${w}px;height:auto">`;
 function ehBio(mk,esc){mk=mk||{};return mk.temMercado!==false&&(mk.bio!=null?!!mk.bio:esc==="fanqueiro")}
 function subAgro(fs){return `<span style="display:block;font-family:Grandstander,Arial,sans-serif;font-weight:800;font-size:${fs}px;line-height:1.1;color:#3b6b2a;margin:2px 0 3px">Mercado AGROBIO*\x3c/span>`}
-function linhaBio(fs,lh){return `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(251,246,233,.25)"><span style="font-weight:700;font-size:${fs}px;color:#cfe6b8;letter-spacing:.02em">* Mercado biológico · Rede de Mercados AGROBIO\x3c/span>${S.config&&S.config.folhaVerde?`<img src="${S.config.folhaVerde}" alt="Folha verde: logótipo biológico da UE" style="height:${lh+6}px;width:auto;margin-left:auto;border-radius:3px;flex:none">`:""}\x3c/div>`}
+function linhaBio(fs,lh){return `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(251,246,233,.25)"><span style="font-weight:700;font-size:${fs}px;color:#cfe6b8;letter-spacing:.02em">* Mercado biológico · Rede de Mercados AGROBIO\x3c/span>${S.config&&S.config.folhaVerde?`<img src="${S.config.folhaVerde}" alt="Folha verde: logotipo biológico da UE" style="height:${lh+6}px;width:auto;margin-left:auto;border-radius:3px;flex:none">`:""}\x3c/div>`}
 function seloBio(fs,lh){const a=byId("parceiros","agrobio");return `<div style="position:relative;display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:#ffffff;border-radius:99px;padding:4px 14px 4px 6px;box-shadow:0 1px 3px rgba(46,36,24,.15)">${a&&a.logo?`<img src="${a.logo}" alt="" style="height:${lh}px;width:auto">`:""}<span style="font-weight:700;font-size:${fs}px;color:#3b6b2a;letter-spacing:.02em">Mercado biológico · Rede de Mercados AGROBIO\x3c/span>\x3c/div>`}
 const ORDEM_LOGOS=["uls-lod","ucc-loures","ae-joao-villaret","agrobio","jf-loures","cm-loures"];
 const LOGOS_FIXOS=["uls-lod","ucc-loures","ae-joao-villaret","agrobio"];
@@ -2945,6 +2997,9 @@ document.addEventListener("click",async e=>{
     case"entrar-coord":formCoord();break;
     case"sair-coord":__mms.setAdmin(null);ME.isOwner=false;closeModal();toast("Saiu da coordenação.");__mms.load().catch(()=>{});render();break;
     case"ver-video":verVideo();break;
+    case"convidar-parceiro":if(isAdmin())convidarParceiro();break;
+    case"copiar-link-parc":try{await navigator.clipboard.writeText(LINK_PARC);toast("Link copiado. Cole-o num e-mail ou mensagem.")}catch(x){prompt("Copie este link:",LINK_PARC)}break;
+    case"parc-zona":F.pd=b.dataset.pd||"";render();break;
     case"adesoes-ler":adesErro="";ADES=null;render();break;
     case"adesoes-ano":adesAno=b.dataset.ano||"";render();break;
     case"inscricao":if(needDb(1))formInscricao();break;
