@@ -426,6 +426,7 @@ main:has(.hero){gap:16px}
 .hero .lead{font-size:.98rem;margin-top:8px}
 .hero .mais-links{margin-top:8px}
 @media(max-width:700px){.row.prop{display:block}.row.prop>*{margin-bottom:8px}.row.prop .actions{display:flex;flex-wrap:wrap;gap:8px}}
+.jacu{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:16px}.jacu img{width:100%;border-radius:14px;display:block}@media(max-width:700px){.jacu{grid-template-columns:1fr}}
 .plogo{background:#fff;border:1px solid #e6dcc8;border-radius:12px;height:112px;padding:12px 16px;display:grid;place-items:center;margin-bottom:4px}.plogo img{max-width:min(100%,230px);max-height:86px;object-fit:contain;display:block}
 .vcard{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--green);border-radius:16px;padding:8px 18px 8px 8px;margin-top:14px;cursor:pointer;max-width:100%}
 .vcard:hover{background:var(--green-soft)}
@@ -1134,6 +1135,11 @@ function fichasRec(q){
   if(generico&&!F.tema)return `<div class="callout green"><p>Procura as fichas de atividade? Estão no <a href="#manual"><b>Manual\x3c/b>\x3c/a>, organizadas por tema: ${[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort().map(t=>esc(t)).join(", ")}. Aqui ficam os anexos e os materiais de apoio.\x3c/p>\x3c/div>`;
   return `<div class="panel" style="padding:12px 16px"><p class="eyebrow">Fichas do manual${F.tema?" · "+esc(F.tema):""}\x3c/p><div class="chips" style="margin-top:6px">${L.slice(0,14).map(f=>`<a class="tag info" href="#ficha-${f.id}">Ficha ${f.n} · ${esc(f.titulo)}\x3c/a>`).join("")}${L.length>14?` <a class="small" href="#manual">e mais ${L.length-14} no manual\x3c/a>`:""}\x3c/div>\x3c/div>`;
 }
+function destaqueAcucar(q){
+  if(F.tema||(F.tipo&&F.tipo!=="Jogo / multimédia")||(q&&!"jogo do açúcar acucar cubos lanches alimentação rótulo".includes(q)))return"";
+  if(S.recursos.some(r=>/jogo-do-acucar/.test(r.link||"")))return"";
+  return `<section class="panel jacu"><img src="${VIDEO_BASE}jogo-do-acucar.jpg" alt="Ecrã inicial do Jogo do Açúcar" loading="lazy"><div><p class="eyebrow">Foi aqui que tudo começou\x3c/p><h3>Jogo do Açúcar\x3c/h3><p>Quantos cubos de açúcar há no que comemos? As crianças estimam e descobrem. Para jogar na sala, com toda a turma, ou em casa, com a família. 1.º ciclo.\x3c/p><div class="actions" style="justify-content:flex-start;margin-top:10px">${temAcesso()?`<a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/"}" target="_blank" rel="noopener" data-uso="recurso:jogo-do-acucar:desc">Abrir jogo ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscrever para abrir\x3c/button>`}\x3c/div>\x3c/div>\x3c/section>`;
+}
 function vRecursos(){
   const q=F.q.trim().toLowerCase();
   let R=S.recursos.filter(r=>r.estado!=="Proposto"||isAdmin()||r.autor===ME.id);
@@ -1147,6 +1153,7 @@ function vRecursos(){
   <div class="filters"><input type="search" id="f-q" placeholder="Pesquisar recursos…" value="${esc(F.q)}" aria-label="Pesquisar recursos">
     <select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_REC.filter(t=>S.recursos.some(r=>r.tipo===t&&!(t==="Ficha"&&r.origem==="Manual"))).map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
+  ${destaqueAcucar(q)}
   ${fichasRec(q)}
   ${R.length?`<div class="grid g-3">${R.sort((a,b)=>a.titulo.localeCompare(b.titulo)).map(r=>`<div class="pcard"><div class="top-row"><strong style="font-family:var(--font-display);font-weight:600">${esc(r.titulo)}\x3c/strong><span class="tag ${r.estado==="Proposto"?"wait":"ok"}">${esc(r.estado||"Aprovado")}\x3c/span>\x3c/div>
       <div class="chips"><span class="tag">${esc(r.tipo)}\x3c/span>${(r.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}">Ficha ${n}\x3c/a>`).join("")}\x3c/div>
