@@ -425,6 +425,13 @@ main:has(.hero){gap:16px}
 .hero .q{font-size:1.08rem;margin-top:8px}
 .hero .lead{font-size:.98rem;margin-top:8px}
 .hero .mais-links{margin-top:8px}
+.vcard{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--green);border-radius:16px;padding:8px 18px 8px 8px;margin-top:14px;cursor:pointer;max-width:100%}
+.vcard:hover{background:var(--green-soft)}
+.vthumb{position:relative;flex:none;width:148px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#234b27}.vthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.vthumb i{position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;background:#fffdf7;color:#b5502c;display:grid;place-items:center;font-style:normal;font-size:1.05rem;padding-left:3px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.vtxt b{display:block;font-family:var(--font-display);font-size:1.15rem}.vtxt small{display:block;color:var(--muted);font-size:.9rem;line-height:1.35}
+.vbox{width:min(1000px,100%)!important;max-width:1000px!important}.vplay{padding:0}.vplay video{width:100%;aspect-ratio:16/9;max-height:70vh;display:block;border-radius:12px;background:#234b27}.vplay .actions{margin-top:12px}
+@media(max-width:560px){.vcard{width:100%;gap:10px;padding-right:10px}.vthumb{width:112px}}
 .hero-foto{width:min(100%,400px)}
 .hero-foto img{aspect-ratio:16/10}
 section[aria-labelledby="parc-t"]{margin:0!important;padding:10px 18px!important;display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
@@ -599,7 +606,7 @@ const MODELOS=[
  {k:"apoio",nome:"Pedido de apoio para uma atividade",assunto:"Mercado à Mão de Semear – pedido de colaboração: [Atividade]",corpo:"Caros/as parceiros/as,\n\nNo âmbito do projeto Mercado à Mão de Semear, a turma [Turma] da [Escola] vai realizar a atividade «[Atividade]» no dia [Data].\n\nGostaríamos de contar com a vossa colaboração em [o que precisam]. Ficamos ao dispor para combinar os pormenores.\n\nCom os melhores cumprimentos,\n[Nome]"},
  {k:"livre",nome:"Mensagem livre",assunto:"",corpo:""}];
 const PAPEIS={admin:"Administrador geral",coordenador:"Coordenador de escola",professor:"Professor",parceiro:"Parceiro"};
-const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["ajuda","Ver como se faz",2,"Vídeo de 3 minutos"],["relatorios","Relatório da escola",3,"Guia para a avaliação das atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
+const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["relatorios","Relatório da escola",3,"Guia para a avaliação das atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
 
  
 const COLS=["candidaturas","manual","atividades","turmas","escolas","parceiros","recursos","evidencias","sugestoes","propostas","membros","versoes","pedidos","mensagens","cartazes","tarefas"];
@@ -782,7 +789,8 @@ function vInicio(){
       <div class="actions" style="margin-top:16px">
         <button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button> <a class="btn ghost" href="#comecar">Começar a horta do zero\x3c/a>
       \x3c/div>
-      <p class="mais-links">Ou <a href="#manual">conheça as fichas do manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>. <a href="#ajuda"><b>Ver como se faz (vídeo)\x3c/b>\x3c/a>\x3c/p>
+      ${welcome().includes("vcard")?"":cartaoVideo()}
+      <p class="mais-links">Ou <a href="#manual">conheça as fichas do manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>.\x3c/p>
     \x3c/div>
     <figure class="hero-foto"><img src="${HERO_FOTO}" alt="Mãos de crianças à volta de tabuleiros de sementeira, com etiquetas de alfaces e espinafres">${ficha(26)?`<figcaption><a href="#ficha-${fid(26)}">Ficha 26 · Sementeiras em alvéolos\x3c/a>\x3c/figcaption>`:""}\x3c/figure>
   \x3c/section>`}
@@ -853,10 +861,16 @@ function parceriasInicio(){
   \x3c/section>`;
 }
 
+const VIDEO_BASE="https:"+"/\/portalmms.vercel.app/ajuda/";
+const cartaoVideo=()=>`<button type="button" class="vcard" data-act="ver-video"><span class="vthumb"><img src="${VIDEO_BASE}capa.jpg" alt=""><i aria-hidden="true">▶\x3c/i>\x3c/span><span class="vtxt"><b>Ver como se faz\x3c/b><small>Vídeo de 3 minutos: inscrever a escola e usar o portal\x3c/small>\x3c/span>\x3c/button>`;
+function verVideo(){
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
+  const x=$("#modal .x");x&&x.focus();
+}
 function welcome(){
   if(!ME.id||!db||dbState!=="ok"||ME.isOwner||(MEMBRO()&&__mms.LS.get("mms-codigo")))return"";
   if(__mms.acesso())return `<section class="welcome"><h3>Já pode abrir o manual e os recursos.\x3c/h3><p>Para registar atividades falta só o código da escola. Está no e-mail da inscrição ou com um colega que já use o portal.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escrever o código\x3c/button><a class="btn ghost" href="#manual">Abrir o manual\x3c/a>\x3c/div>\x3c/section>`;
-  return `<section class="welcome"><h3>Bem-vindo à rede. Diga-nos quem é.\x3c/h3><p>O perfil e a escola servem para associar os seus registos e evidências à escola certa.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escolher perfil e escola\x3c/button><button class="btn ghost" data-act="inscricao">A minha escola ou turma ainda não está na rede\x3c/button>\x3c/div>\x3c/section>`;
+  return `<section class="welcome"><h3>Bem-vindo à rede. Diga-nos quem é.\x3c/h3><p>O perfil e a escola servem para associar os seus registos e evidências à escola certa.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escolher perfil e escola\x3c/button><button class="btn ghost" data-act="inscricao">A minha escola ou turma ainda não está na rede\x3c/button>\x3c/div>${cartaoVideo()}\x3c/section>`;
 }
 function rowAct(a){
   const f=ficha(a.ficha);
@@ -1522,7 +1536,7 @@ function suaEscola(){
   return `<section class="sua" aria-labelledby="sua-t">
     <div><p class="eyebrow">A sua escola · ano letivo ${esc(anoLetivo())}\x3c/p><h1 id="sua-t">${esc(escNome(eid))}\x3c/h1>\x3c/div>
     <div class="linha"><span><b>${T.length}\x3c/b> ${T.length===1?"turma":"turmas"}\x3c/span><span><b>${feitas}\x3c/b> ${feitas===1?"atividade realizada":"atividades realizadas"}\x3c/span><span><b>${prox.length}\x3c/b> ${prox.length===1?"planeada":"planeadas"}\x3c/span>${porMarcar.length?`<span><b>${porMarcar.length}\x3c/b> por marcar como ${porMarcar.length===1?"realizada":"realizadas"}\x3c/span>`:""}\x3c/div>
-    <div class="actions"><button class="btn green" data-act="nova-atividade">Nova atividade\x3c/button><button class="btn ghost" data-act="nova-evidencia">Adicionar evidência\x3c/button><a class="btn ghost" href="#relatorios">Relatório da escola\x3c/a>\x3c/div>
+    <div class="actions"><button class="btn green" data-act="nova-atividade">Nova atividade\x3c/button><button class="btn ghost" data-act="nova-evidencia">Adicionar evidência\x3c/button><a class="btn ghost" href="#relatorios">Relatório da escola\x3c/a> <button type="button" class="linkbtn small" data-act="ver-video">Ver como se faz (vídeo)\x3c/button>\x3c/div>
     <div class="cols">
       <div><h3>${porMarcar.length?"Já se realizaram?":"Em dia"}\x3c/h3>${lista(porMarcar,3,"Não há atividades passadas por registar.")}\x3c/div>
       <div><h3>Próximas atividades\x3c/h3>${lista(prox,3,"Ainda não há atividades planeadas. Escolha uma ficha do manual e marque a data.")}\x3c/div>
@@ -2230,7 +2244,7 @@ function formInscricao(p){
   const sug=aprovar&&p.escola==="__nova"?escolaParecida(p.escolaNome):null;
   openModal(aprovar?"Aprovar inscrição":"Inscrever escola ou turma",`
    ${sug?`<div class="full callout"><p class="small"><b>Atenção: «${esc(p.escolaNome)}» parece ser a ${esc(sug.nome)}, que já está na rede.\x3c/b> Deixámos escolhida a ${esc(sug.nome)}, para não ficar a mesma escola duas vezes com códigos diferentes. Se for mesmo outra escola, escolha «A minha escola ainda não está na rede».\x3c/p>\x3c/div>`:""}
-   ${aprovar?"":`<div class="full callout green"><p class="small"><b>É gratuito e fica logo com acesso\x3c/b> ao manual e aos recursos. A escola gere as suas atividades e descarrega o seu relatório. ${__mms.LS.get("mms-codigo")?"":`Já tem código? <button type="button" class="linkbtn small" data-act="perfil">Escreva-o aqui\x3c/button>.`}\x3c/p>\x3c/div>`}
+   ${aprovar?"":`<div class="full callout green"><p class="small"><b>É gratuito e fica logo com acesso\x3c/b> ao manual e aos recursos. A escola gere as suas atividades e descarrega o seu relatório. ${__mms.LS.get("mms-codigo")?"":`Já tem código? <button type="button" class="linkbtn small" data-act="perfil">Escreva-o aqui\x3c/button>.`} Tem dúvidas? <a href="#ajuda" target="_blank" rel="noopener">Veja como se faz (vídeo de 3 minutos)\x3c/a>.\x3c/p>\x3c/div>`}
    ${fld("Escola",sel("escola",[...S.escolas.map(e=>[e.id,e.nome]),["__nova","A minha escola ainda não está na rede"]],sug?sug.id:(p.escola||"__nova")),true)}
    ${fld("Nome da escola nova",inp("escolaNome",p.escolaNome,"text",'placeholder="Só se a escola ainda não está na rede"'),true)}
    ${fld("Agrupamento",inp("agrupamento",p.agrupamento))}${fld("Freguesia",inp("freguesia",p.freguesia))}
@@ -2888,6 +2902,7 @@ document.addEventListener("click",async e=>{
       catch(e){w.innerHTML=`<span class="small">Não foi possível. Tente noutro navegador.\x3c/span>`}break}
     case"entrar-coord":formCoord();break;
     case"sair-coord":__mms.setAdmin(null);ME.isOwner=false;closeModal();toast("Saiu da coordenação.");__mms.load().catch(()=>{});render();break;
+    case"ver-video":verVideo();break;
     case"inscricao":if(needDb(1))formInscricao();break;
     case"copiar-codigo":try{await navigator.clipboard.writeText(b.dataset.cod);toast("Código copiado.")}catch(x){toast("Selecione o código e copie-o.",1)}break;
     case"aprovar-pedido":formInscricao(byId("pedidos",id));break;
