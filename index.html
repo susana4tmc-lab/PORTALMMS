@@ -756,7 +756,11 @@ function render(){
   const r=route(); let html="";
   if(r.startsWith("ficha-")){html=vFicha(r.slice(6));if(dbState==="ok"&&byId("manual",r.slice(6)))temAcesso()&&__mms.uso("ficha:"+r.slice(6)+":ver")}
   else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,"ser-parceiro":vSerParceiro,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
+  const espera=dbState!=="ok";
   $("#main").innerHTML=statusLine()+html;hydrateImgs($("#main"));
+  if(espera){const man=r==="manual"||r.startsWith("ficha-");const V=[...document.querySelectorAll("#main .empty")];
+    V.forEach((e,i)=>{if(i){e.remove();return}
+      e.innerHTML=dbState==="loading"||dbState==="slow"?`<b>${man?"Aguarde o carregamento do manual…":"Aguarde, a página está a carregar…"}\x3c/b>${dbState==="slow"?"Está a demorar mais do que o habitual. Se não aparecer, atualize a página.":"Demora só alguns segundos."}`:`<b>${man?"Não foi possível carregar o manual.":"Não foi possível carregar a página."}\x3c/b>Verifique a ligação à internet e atualize a página.`})}
   if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){el.focus();if(sel&&el.setSelectionRange)try{el.setSelectionRange(sel[0],sel[1])}catch(e){}}}
 }
 
