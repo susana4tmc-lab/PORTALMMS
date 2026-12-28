@@ -945,7 +945,7 @@ function vManual(){
   \x3c/div>
   ${anoChips()}
   ${S.manual.length?`<p class="small muted">${list.length} ${list.length===1?"ficha":"fichas"}${F.ano===0?(list.length===1?" já pensada":" já pensadas")+" para o Pré-escolar":""}${ativos.length?` · ${esc(ativos.join(" + "))}`:""}${limpar}\x3c/p>
-  ${list.length?`<div class="grid g-cards">${list.map(fichaCard).join("")}\x3c/div>`:semPre.length?"":`<div class="empty">Nenhuma ficha junta estes filtros: ${esc(ativos.join(" + "))}. <button type="button" class="linkbtn" data-act="limpar-manual">Ver todas as fichas\x3c/button>\x3c/div>`}
+  ${list.length?`<div class="grid g-cards">${list.map(fichaCard).join("")}\x3c/div>`:semPre.length?"":`<div class="empty">O manual tem ${S.manual.length} fichas, mas nenhuma junta estes filtros: ${esc(ativos.join(" + "))}. <button type="button" class="linkbtn" data-act="limpar-manual">Ver todas as fichas\x3c/button>${temAcesso()?"":` <p class="small" style="margin-top:8px">Para abrir as fichas, <button type="button" class="linkbtn small" data-act="inscricao">inscreva a sua escola ou turma\x3c/button>. É gratuito.\x3c/p>`}\x3c/div>`}
   ${semPre.length?`<h3 style="margin:22px 0 4px">Outras fichas que pode adaptar\x3c/h3><p class="small muted" style="margin-bottom:12px">Foram feitas para o 1.º Ciclo e ainda não têm adaptação ao Pré-escolar. Se adaptar alguma, partilhe como fez.\x3c/p><div class="grid g-cards">${semPre.map(fichaCard).join("")}\x3c/div>`:""}`:emptyManual()}`;
 }
 function emptyManual(){return`<div class="empty"><b>O manual ainda não foi carregado.\x3c/b>As fichas aparecem aqui assim que a coordenação carregar o Manual de Apoio ao Professor.\x3c/div>`}
@@ -954,7 +954,7 @@ function fichaCard(f){
   const pend=S.sugestoes.filter(s=>s.ficha===f.n&&(s.estado==="Recebida"||s.estado==="Em análise")).length;
   const imp=implCount(f.n);
   return `<a class="fcard ${TEMAS[f.tema]||""}" href="#ficha-${f.id}"><span class="fn">${f.n}\x3c/span><div><strong>${esc(f.titulo)}\x3c/strong><p>${esc(f.resumo||"")}\x3c/p>
-    <div class="meta"><span class="tag">${esc(f.tema||"")}\x3c/span>${f.dinamizador==="Saúde Escolar"?`<span class="tag health">Saúde Escolar\x3c/span>`:""}<span class="tag">v${f.versao||1}\x3c/span>${imp&&verNum()?`<span class="tag ok">${imp}× realizada\x3c/span>`:""}${pend?`<span class="tag wait">${pend} ${pend===1?"sugestão":"sugestões"}\x3c/span>`:""}${f.pre?`<span class="tag ok">Pré-escolar\x3c/span>`:""}${isAdmin()&&!(f.inclusao||[]).length?`<span class="tag no">falta inclusão\x3c/span>`:""}\x3c/div>\x3c/div>\x3c/a>`;
+    <div class="meta"><span class="tag">${esc(f.tema||"")}\x3c/span>${f.dinamizador==="Saúde Escolar"?`<span class="tag health">Saúde Escolar\x3c/span>`:""}<span class="tag">v${f.versao||1}\x3c/span>${imp&&verNum()?`<span class="tag ok">${imp}× realizada\x3c/span>`:""}${pend?`<span class="tag wait">${pend} ${pend===1?"sugestão":"sugestões"}\x3c/span>`:""}${f.pre?`<span class="tag ok">Pré-escolar\x3c/span>`:""}${isAdmin()&&!(f.inclusao||[]).length?`<span class="tag no">falta inclusão\x3c/span>`:""}\x3c/div>${temAcesso()?"":`<p class="small" style="margin-top:8px;color:var(--leaf-d,#2f6b2a);font-weight:700">Inscreva-se para aceder à ficha\x3c/p>`}\x3c/div>\x3c/a>`;
 }
 function li(a){return a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}\x3c/li>`).join("")}\x3c/ul>`:`<p class="muted small">Ainda sem conteúdo.\x3c/p>`}
 function fitsAno(f){if(!f)return true;if(F.ano<0)return true;if(F.ano===0)return !!f.pre;return (f.anos||[]).includes(F.ano)}
