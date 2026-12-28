@@ -618,7 +618,7 @@ const loaded=new Set();
 let db=null,user=null,assets=null,downloads=null,ME={id:null,isOwner:false,name:"",avatarUrl:""},canWrite=true,dbState="loading";
 const NAMES={};
 const F={q:"",tema:"",ano:-1,mes:"",din:"",esc:"",estado:"",turma:"",turmas:[],disc:"",mview:"fichas",tipo:"",cal:null,sugTab:"sug",rep:"global",repId:"",pt:""};
-try{const s=JSON.parse(localStorage.getItem("mms-filtros2")||"{}");Object.assign(F,typeof s.ano==="number"?{ano:s.ano}:{},s.esc?{esc:s.esc}:{})}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("mms-filtros2")||"{}");Object.assign(F,s.esc?{esc:s.esc}:{})}catch(e){}
 
  
 const $=s=>document.querySelector(s);
@@ -921,13 +921,18 @@ function vManual(){
   if(F.mview==="curr")return temAcesso()?vCurriculo():`<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2>\x3c/div>\x3c/div>${mTabs()}${porta("Inscreva-se para procurar pelo currículo","Escolha o ano e a disciplina e veja que atividades trabalham cada aprendizagem essencial.")}`;
   const temas=[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort();
   const q=F.q.trim().toLowerCase();
-  let list=S.manual.slice().sort((a,b)=>a.n-b.n).filter(f=>{
-    if(F.tema&&f.tema!==F.tema)return false;
-    if(!fitsAno(f))return false;
+  const passa=(f,semAno)=>{
+    if(F.tema&&f.tema!==F.tema&&!(F.tema==="Alimentação saudável"&&ehAcucar(f)))return false;
+    if(!semAno&&!fitsAno(f))return false;
     if(F.mes&&!(f.meses||[]).includes(F.mes))return false;
     if(F.din&&f.dinamizador!==F.din)return false;
     if(q){const hay=[f.titulo,f.descricao,f.resumo,f.tema,(f.materiais||[]).join(" "),(f.areasPNSE||[]).join(" "),(f.competencias||[]).join(" ")].join(" ").toLowerCase();if(!hay.includes(q))return false}
-    return true});
+    return true};
+  const todas=S.manual.slice().sort((a,b)=>a.n-b.n),list=todas.filter(f=>passa(f));
+  const semPre=F.ano===0?todas.filter(f=>!f.pre&&passa(f,true)):[];
+  const mesN=(MONTHS.find(m=>m.k===F.mes)||{}).name;
+  const ativos=[F.ano===0?"Pré-escolar":F.ano>0?F.ano+".º ano":"",F.tema,mesN,F.din,q?`“${F.q.trim()}”`:""].filter(Boolean);
+  const limpar=ativos.length?` <button type="button" class="linkbtn small" data-act="limpar-manual">Limpar filtros\x3c/button>`:"";
   return `<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2><p>As ${S.manual.length||28} fichas do manual do 1.º Ciclo, com enquadramento curricular, orientações para a inclusão, avaliação e tudo o que as escolas foram acrescentando. Cada alteração gera uma nova versão e as anteriores ficam arquivadas.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn ghost" data-act="nova-sugestao" data-tipo="Adaptação">Propor adaptação de uma atividade\x3c/button><button class="btn ghost" data-act="nova-proposta">Propor nova atividade\x3c/button>\x3c/div>\x3c/div>
   ${avisoPorta("Inscreva-se para abrir as fichas")}
@@ -939,8 +944,9 @@ function vManual(){
     <select id="f-din" aria-label="Quem dinamiza"><option value="">Professores e Saúde Escolar\x3c/option><option ${F.din==="Professores"?"selected":""}>Professores\x3c/option><option ${F.din==="Saúde Escolar"?"selected":""}>Saúde Escolar\x3c/option>\x3c/select>
   \x3c/div>
   ${anoChips()}
-  <p class="small muted">${list.length} ${list.length===1?"ficha":"fichas"}\x3c/p>
-  ${S.manual.length?`<div class="grid g-cards">${list.map(fichaCard).join("")||`<div class="empty">Nenhuma ficha com estes filtros.\x3c/div>`}\x3c/div>`:emptyManual()}`;
+  ${S.manual.length?`<p class="small muted">${list.length} ${list.length===1?"ficha":"fichas"}${F.ano===0?(list.length===1?" já pensada":" já pensadas")+" para o Pré-escolar":""}${ativos.length?` · ${esc(ativos.join(" + "))}`:""}${limpar}\x3c/p>
+  ${list.length?`<div class="grid g-cards">${list.map(fichaCard).join("")}\x3c/div>`:semPre.length?"":`<div class="empty">Nenhuma ficha junta estes filtros: ${esc(ativos.join(" + "))}. <button type="button" class="linkbtn" data-act="limpar-manual">Ver todas as fichas\x3c/button>\x3c/div>`}
+  ${semPre.length?`<h3 style="margin:22px 0 4px">Outras fichas que pode adaptar\x3c/h3><p class="small muted" style="margin-bottom:12px">Foram feitas para o 1.º Ciclo e ainda não têm adaptação ao Pré-escolar. Se adaptar alguma, partilhe como fez.\x3c/p><div class="grid g-cards">${semPre.map(fichaCard).join("")}\x3c/div>`:""}`:emptyManual()}`;
 }
 function emptyManual(){return`<div class="empty"><b>O manual ainda não foi carregado.\x3c/b>As fichas aparecem aqui assim que a coordenação carregar o Manual de Apoio ao Professor.\x3c/div>`}
 function anoChips(){return `<div class="chips" role="group" aria-label="Ano de escolaridade">${[-1,0,1,2,3,4].map(a=>`<button class="chip" data-ano="${a}" aria-pressed="${F.ano===a}">${a<0?"Todos":a===0?"Pré-escolar":a+".º ano"}\x3c/button>`).join("")}\x3c/div>`}
@@ -2913,7 +2919,7 @@ function csv(){
  
 document.addEventListener("click",async e=>{
   const c=e.target.closest("[data-close]");if(c){closeModal();if(c.tagName!=="A"&&!c.dataset.act)return}
-  const ano=e.target.closest("[data-ano]");if(ano){F.ano=+ano.dataset.ano;try{localStorage.setItem("mms-filtros2",JSON.stringify({ano:F.ano,esc:F.esc}))}catch(x){}render();return}
+  const ano=e.target.closest("[data-ano]");if(ano){F.ano=+ano.dataset.ano;render();return}
   const cal=e.target.closest("[data-cal]");if(cal){F.cal=+cal.dataset.cal;render();return}
   const tab=e.target.closest("[data-tab]");if(tab){F.sugTab=tab.dataset.tab;F.tipo="";render();return}
   const rep=e.target.closest("[data-rep]");if(rep){F.rep=rep.dataset.rep;F.repId="";render();return}
@@ -3012,6 +3018,7 @@ document.addEventListener("click",async e=>{
     case"convidar-parceiro":if(isAdmin())convidarParceiro();break;
     case"copiar-link-parc":try{await navigator.clipboard.writeText(LINK_PARC);toast("Link copiado. Cole-o num e-mail ou mensagem.")}catch(x){prompt("Copie este link:",LINK_PARC)}break;
     case"parc-zona":F.pd=b.dataset.pd||"";render();break;
+    case"limpar-manual":F.q="";F.tema="";F.mes="";F.din="";F.ano=-1;render();break;
     case"adesoes-ler":adesErro="";ADES=null;render();break;
     case"adesoes-ano":adesAno=b.dataset.ano||"";render();break;
     case"inscricao":if(needDb(1))formInscricao();break;
@@ -3057,7 +3064,7 @@ document.addEventListener("change",async e=>{
   if(t.name==="selc"){t.checked?SELC.add(t.value):SELC.delete(t.value);selSync();return}
   if(t.name==="selorg"){contactList().filter(c=>c.org===t.dataset.org).forEach(c=>t.checked?SELC.add(c.k):SELC.delete(c.k));selSync();return}
   const map={"f-disc":"disc","f-tema":"tema","f-mes":"mes","f-din":"din","f-esc":"esc","f-estado":"estado","f-turma":"turma","f-tipo":"tipo","f-repid":"repId","f-ta":"ta"};
-  if(map[t.id]){F[map[t.id]]=t.value;if(t.id==="f-esc"){F.escTocado=1;F.turma="";F.turmas=[];try{localStorage.setItem("mms-filtros2",JSON.stringify({ano:F.ano,esc:F.esc}))}catch(x){}}render();return}
+  if(map[t.id]){F[map[t.id]]=t.value;if(t.id==="f-esc"){F.escTocado=1;F.turma="";F.turmas=[];try{localStorage.setItem("mms-filtros2",JSON.stringify({esc:F.esc}))}catch(x){}}render();return}
   if(t.id==="i-conheceu"){const q=$("#i-conheceuQual"),dica=QUAL_CONHECEU[t.value];if(q){q.hidden=!dica;q.placeholder=dica||"";q.setAttribute("aria-label",dica||"Qual?");if(!dica)q.value=""}return}
   if(t.id==="i-tipo"&&$("#sug-ajuda")){$("#sug-ajuda").textContent=SUG_AJUDA[t.value]||"";return}
   if(t.id==="i-escola"&&$("#turmas-box")){const keep=[...document.querySelectorAll('#turmas-box input[name="turmas"]:checked')].map(x=>x.value);$("#turmas-box").innerHTML=turmasChecks(t.value,keep);return}
