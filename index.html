@@ -521,24 +521,7 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
 </main>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
-<footer style="text-align:center;padding:24px 16px 32px;font-size:13px;color:#6b5d4a"><details style="max-width:760px;margin:0 auto 14px;text-align:left"><summary style="text-align:center;cursor:pointer">Que jogos, vídeos e recursos tem o portal?</summary>
-<div class="rodape-rec" style="padding:12px 4px;line-height:1.6"><p style="margin:0 0 6px"><strong>Jogos digitais gratuitos</strong>, para jogar no computador, no tablet ou no telemóvel:</p>
-<ul style="margin:0 0 12px 20px">
-<li><strong>Jogo do Açúcar</strong>: quantos cubos de açúcar há no que comemos; para a sala de aula e para casa.</li>
-<li><strong>Vai para o compostor?</strong>: separar os resíduos que podem ir para a compostagem.</li>
-<li><strong>O Hotel dos Insetos</strong>: construir abrigos e conhecer os insetos que ajudam a horta.</li>
-<li><strong>Dominó da Horta</strong>: descobrir as plantas companheiras.</li>
-<li><strong>Quem se dá com quem?</strong>: quadro interativo das plantas que crescem bem juntas.</li>
-<li><strong>Calendário da Horta</strong>: o que semear, plantar e colher em cada mês.</li>
-</ul>
-<p style="margin:0 0 6px"><strong>Outros recursos</strong></p>
-<ul style="margin:0 0 12px 20px">
-<li><strong>Manual do professor</strong>: 28 fichas de atividades para o 1.º ciclo, algumas com adaptação ao pré-escolar.</li>
-<li><strong>Vídeos</strong>: A Floresta Invisível, A Floresta Mágica Dentro de Nós e One Health.</li>
-<li><strong>Livros e guias</strong>: receitas de alimentos fermentados, compostagem na escola, plantas companheiras e proteção natural da horta.</li>
-<li><strong>Jogos com cartas para imprimir</strong>: Jogo dos Provérbios e dominó das plantas companheiras.</li>
-</ul>
-<p style="margin:0">As escolas abrem os recursos depois de se inscreverem. A inscrição é gratuita.</p></div></details><a href="#privacidade" style="color:inherit">Privacidade e proteção de dados</a></footer>
+<footer style="text-align:center;padding:24px 16px 32px;font-size:13px;color:#6b5d4a"><a href="#privacidade" style="color:inherit">Privacidade e proteção de dados</a></footer>
 
 <script> 
 (function(){
@@ -636,7 +619,7 @@ const MODELOS=[
  {k:"apoio",nome:"Pedido de apoio para uma atividade",assunto:"Mercado à Mão de Semear – pedido de colaboração: [Atividade]",corpo:"Caros/as parceiros/as,\n\nNo âmbito do projeto Mercado à Mão de Semear, a turma [Turma] da [Escola] vai realizar a atividade «[Atividade]» no dia [Data].\n\nGostaríamos de contar com a vossa colaboração em [o que precisam]. Ficamos ao dispor para combinar os pormenores.\n\nCom os melhores cumprimentos,\n[Nome]"},
  {k:"livre",nome:"Mensagem livre",assunto:"",corpo:""}];
 const PAPEIS={admin:"Administrador geral",coordenador:"Coordenador de escola",professor:"Professor",parceiro:"Parceiro"};
-const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["relatorios","Relatório da escola",3,"Guia para a avaliação das atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
+const NAV=[["inicio","Início"],["comecar","Começar do zero"],["calendario","Calendário"],["manual","Manual"],["recursos","Recursos e jogos"],["atividades","Atividades e registos"],["parceiros","Parceiros",2,"Parcerias do projeto"],["evidencias","Evidências",2,"Fotografias e trabalhos"],["melhoria","Melhoria",2,"Sugestões e novas atividades"],["coautores","Co-autores",2,"Quem construiu o manual"],["relatorios","Relatório da escola",3,"Guia para a avaliação das atividades"],["tarefas","Tarefas",1],["relatorios","Relatórios",1],["painel","Painel",1],["contactos","Contactos",1],["arquivo","Arquivo",1],["rede","Escolas, turmas e pessoas",1]];
 
  
 const COLS=["candidaturas","manual","atividades","turmas","escolas","parceiros","recursos","evidencias","sugestoes","propostas","membros","versoes","pedidos","mensagens","cartazes","tarefas"];
@@ -785,6 +768,7 @@ function render(){
   else html=({inicio:vInicio,manual:vManual,calendario:vCalendario,atividades:vAtividades,evidencias:vEvidencias,recursos:vRecursos,melhoria:vMelhoria,parceiros:vParceiros,"ser-parceiro":vSerParceiro,painel:vPainel,relatorios:vRelatorios,rede:vRede,arquivo:vArquivo,privacidade:vPrivacidade,coautores:vCoautores,comecar:vComecar,ajuda:vAjuda,tarefas:vTarefas,contactos:vContactos}[r]||vInicio)();
   const espera=dbState!=="ok";
   $("#main").innerHTML=statusLine()+html;hydrateImgs($("#main"));
+  if(r==="inicio"&&(dbState==="err"||dbState==="none"))$("#main").insertAdjacentHTML("beforeend",`<section class="panel" style="margin-top:18px"><h3>O que encontra no portal\x3c/h3><p style="margin-top:6px"><b>Jogos digitais:\x3c/b> ${JOGOS_DIG.map(esc).join(", ")}.\x3c/p><p style="margin-top:6px"><b>Outros recursos:\x3c/b> 28 fichas para professores do 1.º ciclo, vídeos, livro de receitas de alimentos fermentados, guias da horta e da compostagem e o calendário da horta.\x3c/p>\x3c/section>`);
   if(espera){const man=r==="manual"||r.startsWith("ficha-");const V=[...document.querySelectorAll("#main .empty")];
     V.forEach((e,i)=>{if(i){e.remove();return}
       e.innerHTML=dbState==="loading"||dbState==="slow"?`<b>${man?"Aguarde o carregamento do manual…":"Aguarde, a página está a carregar…"}\x3c/b>${dbState==="slow"?"Está a demorar mais do que o habitual. Se não aparecer, atualize a página.":"Demora só alguns segundos."}`:`<b>${man?"Não foi possível carregar o manual.":"Não foi possível carregar a página."}\x3c/b>Verifique a ligação à internet e atualize a página.`})}
@@ -1181,6 +1165,7 @@ function destaqueAcucar(q){
   if(S.recursos.some(r=>/jogo-do-acucar/.test(r.link||"")))return"";
   return `<section class="panel jacu"><img src="${VIDEO_BASE}jogo-do-acucar.jpg" alt="Ecrã inicial do Jogo do Açúcar" loading="lazy"><div><p class="eyebrow">Foi aqui que tudo começou\x3c/p><h3>Jogo do Açúcar\x3c/h3><p>Quantos cubos de açúcar há no que comemos? As crianças estimam e descobrem. Para jogar na sala, com toda a turma, ou em casa, com a família. 1.º ciclo.\x3c/p><div class="actions" style="justify-content:flex-start;margin-top:10px">${temAcesso()?`<a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/"}" target="_blank" rel="noopener" data-uso="recurso:jogo-do-acucar:desc">Abrir jogo ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscrever para abrir\x3c/button>`}\x3c/div>\x3c/div>\x3c/section>`;
 }
+const JOGOS_DIG=["Jogo do Açúcar","Vai para o compostor?","O Hotel dos Insetos","Dominó da Horta","Quem se dá com quem","Calendário da Horta"];
 function vRecursos(){
   const q=F.q.trim().toLowerCase();
   let R=S.recursos.filter(r=>r.estado!=="Proposto"||isAdmin()||r.autor===ME.id);
@@ -1188,9 +1173,11 @@ function vRecursos(){
   if(F.tema)R=R.filter(r=>(r.fichas||[]).some(n=>ficha(n)?.tema===F.tema)||r.tema===F.tema);
   if(q)R=R.filter(r=>[r.titulo,r.descricao,r.tipo,r.fonte,(r.fichas||[]).map(n=>"ficha "+n+" "+(ficha(n)?.titulo||"")).join(" ")].join(" ").toLowerCase().includes(q));
   const temas=[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort();
-  return `<div class="view-head"><div><p class="eyebrow">Anexos e materiais de apoio\x3c/p><h2>Recursos adicionais\x3c/h2><p>Anexos do manual, jogos, apresentações, vídeos e materiais criados pelas escolas. Pesquise por tema, tipo, ficha ou palavra-chave.\x3c/p>\x3c/div>
+  return `<div class="view-head"><div><p class="eyebrow">Anexos e materiais de apoio\x3c/p><h2>Recursos e jogos\x3c/h2><p>Anexos do manual, jogos, apresentações, vídeos e materiais criados pelas escolas. Pesquise por tema, tipo, ficha ou palavra-chave.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="novo-recurso">Partilhar recurso\x3c/button>\x3c/div>\x3c/div>
   ${avisoPorta("Inscreva-se para abrir os recursos")}
+  <section class="panel" style="margin-bottom:16px"><h3>Jogos digitais\x3c/h3><p class="small muted" style="margin:4px 0 10px">Jogam-se no computador, no tablet ou no telemóvel, sem instalar nada. Escolha um para o ver.\x3c/p>
+    <div class="chips">${JOGOS_DIG.map(n=>`<button type="button" class="chip" data-act="ver-jogo" data-jogo="${esc(n)}" aria-pressed="${q===n.toLowerCase()}">${esc(n)}\x3c/button>`).join("")}${JOGOS_DIG.some(n=>n.toLowerCase()===q)?`<button type="button" class="linkbtn small" data-act="ver-jogo" data-jogo="">Ver todos os recursos\x3c/button>`:""}\x3c/div>\x3c/section>
   <div class="filters"><input type="search" id="f-q" placeholder="Pesquisar recursos…" value="${esc(F.q)}" aria-label="Pesquisar recursos">
     <select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_REC.filter(t=>S.recursos.some(r=>r.tipo===t&&!(t==="Ficha"&&r.origem==="Manual"))).map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
@@ -3049,6 +3036,7 @@ document.addEventListener("click",async e=>{
     case"convidar-parceiro":if(isAdmin())convidarParceiro();break;
     case"copiar-link-parc":try{await navigator.clipboard.writeText(LINK_PARC);toast("Link copiado. Cole-o num e-mail ou mensagem.")}catch(x){prompt("Copie este link:",LINK_PARC)}break;
     case"parc-zona":F.pd=b.dataset.pd||"";render();break;
+    case"ver-jogo":F.q=b.dataset.jogo||"";F.tipo=F.q&&F.q!=="Jogo do Açúcar"?"Jogo / multimédia":"";F.tema="";render();break;
     case"limpar-manual":F.q="";F.tema="";F.mes="";F.din="";F.ano=-1;render();break;
     case"adesoes-ler":adesErro="";ADES=null;render();break;
     case"adesoes-ano":adesAno=b.dataset.ano||"";render();break;
