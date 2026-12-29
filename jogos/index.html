@@ -87,12 +87,12 @@ const RECURSOS = [
 ];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.getElementById("grid").innerHTML = RECURSOS.map(r=>`
-  <a class="card" href="${esc(r.url)}" target="_blank" rel="noopener">
+  <a class="card" href="${esc(r.url)}">
     <img src="${esc(r.icone)}" alt="" width="64" height="64">
     <h2>${esc(r.titulo)}</h2>
     <p>${esc(r.texto)}</p>
     <div class="tags">${r.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
-    <span class="go">Abrir ↗</span>
+    <span class="go">Abrir →</span>
   </a>`).join("");
 })();
 </script>

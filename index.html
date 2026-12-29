@@ -573,7 +573,7 @@ body.home .top{top:var(--topo,0px)}
   const GAS=!!(window.google&&google.script&&google.script.run);
   const API="https:"+"/\/script.google.com/macros/s/AKfycbw8O6GLr4fM5mVystE3vlzdv6PgW0fGI-i06alpKoSHiFAuHVlymLOmUmaFmKhcUTbSTw/exec";
   const call=(fn,...args)=>GAS?new Promise((res,rej)=>{google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args)}):
-    fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})}).then(r=>{if(!r.ok)throw new Error("Sem ligação ao servidor ("+r.status+")");return r.text()}).then(t=>{let o;try{o=JSON.parse(t)}catch(e){throw new Error("Resposta inválida do servidor")}if(o&&o.erro)throw new Error(o.erro);return o?o.r:null});
+    fetch(API,{method:"POST",keepalive:JSON.stringify(args||[]).length<2000,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args})}).then(r=>{if(!r.ok)throw new Error("Sem ligação ao servidor ("+r.status+")");return r.text()}).then(t=>{let o;try{o=JSON.parse(t)}catch(e){throw new Error("Resposta inválida do servidor")}if(o&&o.erro)throw new Error(o.erro);return o?o.r:null});
   const C={};let loaded=false;const LIST={},DOCL={};
   const snapC=c=>({docs:(C[c]||[]).map(d=>({id:d.id,exists:true,data:()=>{const {id,...r}=d;return r}})),metadata:{fromCache:!loaded},size:(C[c]||[]).length,empty:!(C[c]||[]).length,docChanges:()=>[]});
   const snapD=p=>{const [c,i]=p.split("/");const d=(C[c]||[]).find(x=>x.id===i);return{exists:!!d,id:i,data:()=>{if(!d)return undefined;const {id,...r}=d;return r}}};
@@ -926,7 +926,7 @@ function parceriasInicio(){
 const VIDEO_BASE="https:"+"/\/portalmms.vercel.app/ajuda/";
 const cartaoVideo=()=>`<button type="button" class="vcard" data-act="ver-video"><span class="vthumb"><img src="${VIDEO_BASE}capa.jpg" alt=""><i aria-hidden="true">▶\x3c/i>\x3c/span><span class="vtxt"><b>Ver como se faz\x3c/b><small>Vídeo de 4 minutos: inscrever a escola e usar o portal\x3c/small>\x3c/span>\x3c/button>`;
 function verVideo(){
-  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=6">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=7">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
   const x=$("#modal .x");x&&x.focus();
 }
 function welcome(){
@@ -1439,7 +1439,7 @@ const GUIA=[
 ];
 function vAjuda(){const B="https:"+"/\/portalmms.vercel.app/ajuda/";
   return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como inscrever a escola, abrir o manual e os recursos, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
-  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=6" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
+  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=7" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
   <p class="small muted" style="margin-top:10px">Se ficar com dúvidas, escreva para <a href="mailto:mercadomaodesemear@gmail.com">mercadomaodesemear@gmail.com\x3c/a>.\x3c/p>`}
 function vComecar(){
   const escId=F.esc||MEMBRO()?.escola||"";
@@ -2990,6 +2990,7 @@ document.addEventListener("click",async e=>{
   const te=e.target.closest("[data-te]");if(te){F.te=te.dataset.te;render();return}
   const it=e.target.closest("[data-ini]");if(it){F.ini=it.dataset.ini;render();return}
   const cv=e.target.closest("[data-convite]");if(cv){fecharConvite(cv.dataset.convite==="nao");if(cv.dataset.convite==="nao")return}
+  const jg=e.target.closest('a[target="_blank"]');if(jg&&/\.vercel\.app$/.test(jg.hostname))jg.removeAttribute("target");
   const us=e.target.closest("[data-uso]");if(us){__mms.uso(us.dataset.uso);if(/:desc$/.test(us.dataset.uso))convidar()}
   const b=e.target.closest("[data-act]");if(!b)return;
   const act=b.dataset.act,id=b.dataset.id;
