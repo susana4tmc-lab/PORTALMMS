@@ -1201,7 +1201,7 @@ function vEvidencias(){
   return `<div class="view-head"><div><p class="eyebrow">O que fica de cada atividade\x3c/p><h2>Evidências\x3c/h2><p>Fotografias, vídeos, trabalhos dos alunos, cartazes e relatórios, ligados à escola, à ficha, ao professor e ao ano letivo. Deixam de se perder em e-mails e telemóveis e entram nos relatórios.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>\x3c/div>
   <div class="filters">${escSelect()}<select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_EV.map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>\x3c/div>
-  ${E.length?`<div class="gallery">${E.map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))} · ${fmtShort(e.criado)}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isAdmin()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`
+  ${E.length?`<div class="gallery">${E.map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))} · ${fmtShort(e.criado)}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isAdmin()&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="editar-ev" data-id="${e.id}">Corrigir\x3c/button> `:""}${isAdmin()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`
   :`<div class="empty"><b>Ainda não há evidências.\x3c/b>Depois de uma atividade, junte as fotografias ou os trabalhos da turma. Antes de partilhar imagens de alunos, confirme que tem a autorização dos encarregados de educação.<button class="btn sm" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>`}`;
 }
 
@@ -1957,6 +1957,29 @@ function formEvidencia(preFicha){
     if(!ok)fail(erro||"Não foi possível enviar os ficheiros.");
     toast(falhas.length?`Enviadas ${ok} de ${files.length}. Não foi possível enviar: ${falhas.join(", ")}.`:(ok===1?"Evidência partilhada. Fica pendente até a coordenação validar.":`${ok} evidências partilhadas. Ficam pendentes até a coordenação validar.`),falhas.length?1:0);
   },"Fica associada à escola, à ficha, a si e ao ano letivo.");
+}
+function formCorrigirEv(e){
+  if(!e)return;
+  const deEsc=x=>acts().filter(a=>a.escola===x&&(a.estado==="Concluída"||a.estado==="Em preparação"||a.id===e.atividade)).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).map(a=>[a.id,`${fmtShort(a.data)} · ${a.titulo}`]);
+  const irmas=e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Recusada"):[];
+  openModal("Corrigir evidência",`
+   ${fld("Escola",sel("escola",S.escolas.map(x=>[x.id,x.nome]),e.escola,"Escolha a escola"),true)}
+   ${fld("Atividade",sel("atividade",deEsc(e.escola),e.atividade||"","Sem atividade associada"),true,"Só aparecem as atividades da escola escolhida.")}
+   ${fld("Ficha",sel("ficha",fichaOpts(),e.ficha||"","—"))}
+   ${fld("Tipo",sel("tipo",TIPOS_EV,e.tipo))}
+   ${fld("Professor(a)",inp("professor",e.professor),true)}
+   ${fld("Descrição",ta("descricao",e.descricao,"O que se vê, que turma, que momento"),true,"Não escreva nomes de alunos.")}
+   ${irmas.length>1?`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="todas" value="1" checked style="margin-top:3px"><span>Corrigir também as outras fotografias deste envio (${irmas.length} no total)\x3c/span>\x3c/label>`:""}`,
+  async fd=>{
+    if(!fd.get("escola"))fail("Escolha a escola.");
+    const D={__delete__:true};
+    const d={escola:fd.get("escola"),atividade:fd.get("atividade")||D,ficha:fd.get("ficha")?+fd.get("ficha"):D,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim(),descricao:(fd.get("descricao")||"").trim()};
+    for(const x of (fd.get("todas")&&irmas.length>1?irmas:[e]))await put("evidencias/"+x.id,{...d},"update");
+    toast("Evidência corrigida.");
+  },"A fotografia mantém-se. Só muda a informação.");
+  const es=$("#i-escola"),at=$("#i-atividade"),fi=$("#i-ficha");
+  es.addEventListener("change",()=>{at.innerHTML=`<option value="">Sem atividade associada\x3c/option>`+deEsc(es.value).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}\x3c/option>`).join("")});
+  at.addEventListener("change",()=>{const a=byId("atividades",at.value);if(a&&a.ficha)fi.value=String(a.ficha)});
 }
 function formRecurso(){
   openModal("Partilhar recurso",`
@@ -3018,6 +3041,7 @@ document.addEventListener("click",async e=>{
     case"apagar-tarefa":if(b.dataset.confirm){await put("tarefas/"+id,null,"delete");closeModal();toast("Tarefa apagada.")}else{b.dataset.confirm="1";b.textContent="Carregue outra vez para confirmar"}break;
     case"csv-tarefas":save(`Tarefas_gestao_planeamento_${today()}.csv`,csvTarefas());break;
     case"csv-uso":save(`Utilizacao_do_portal_${today()}.csv`,csvUso());break;
+    case"editar-ev":if(needDb())formCorrigirEv(byId("evidencias",id));break;
     case"validar-ev":await put("evidencias/"+id,{estado:"Validada",validadoPor:ME.id},"update");toast("Evidência validada. Já entra nos relatórios.");break;
     case"novo-recurso":if(needDb())formRecurso();break;
     case"aprovar-rec":await put("recursos/"+id,{estado:"Aprovado"},"update");toast("Recurso aprovado.");break;
