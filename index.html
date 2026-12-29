@@ -855,6 +855,16 @@ function vInicio(){
     <h2 id="parc-t" style="margin:0 0 12px">Parcerias do mercado\x3c/h2>
     <div style="display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center">${parceriasFixas().map(p=>logoOuNome(p,46)).join("")}\x3c/div>
   \x3c/section>`:""}
+  ${S.config.folhaVerde||isAdmin()?`<section aria-labelledby="folha-t" style="margin:0 0 22px;padding:18px 20px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    ${folhaImg(64)}<div style="flex:1;min-width:240px"><h2 id="folha-t" style="margin:0 0 6px;font-size:22px">Sabe o que significa a folha verde?\x3c/h2><p style="margin:0">É o logotipo biológico da União Europeia: garante que um produto foi produzido segundo as regras da agricultura biológica e certificado por um organismo de controlo. Procure-a nas suas compras. Uma mensagem que partilhamos com a Agrobio.\x3c/p>${isAdmin()?`<p class="small" style="margin-top:8px"><button type="button" class="linkbtn small" data-act="folha-verde">${S.config.folhaVerde?"Mudar a imagem da folha verde":"Carregar a imagem oficial da folha verde (só a coordenação vê este aviso)"}\x3c/button>\x3c/p>`:""}\x3c/div>
+  \x3c/section>`:""}
+  ${isAdmin()||S.config.numerosPublicos?`<section class="rede-n" aria-label="A rede em números">
+    <div><b>${IR.escolas}\x3c/b><span>${IR.escolas===1?"escola":"escolas"}\x3c/span>\x3c/div>
+    <div><b>${IR.turmas}\x3c/b><span>${IR.turmas===1?"turma":"turmas"}\x3c/span>\x3c/div>
+    <div><b>${IR.alunos}\x3c/b><span>alunos\x3c/span>\x3c/div>
+    <div><b>${IR.conc}\x3c/b><span>${IR.conc===1?"atividade realizada":"atividades realizadas"}\x3c/span>\x3c/div>
+    <div><b>${S.manual.length}\x3c/b><span>fichas no manual\x3c/span>\x3c/div>
+  \x3c/section>${isAdmin()?`<p class="small muted" style="margin-top:-12px">${S.config.numerosPublicos?"Estes números estão visíveis para todos os visitantes.":"Só a coordenação vê estes números."} <button type="button" class="linkbtn small" data-act="numeros-publicos">${S.config.numerosPublicos?"Esconder dos visitantes":"Mostrar a todos os visitantes"}\x3c/button>\x3c/p>`:""}`:""}
   <section class="vivo" aria-labelledby="vivo-t">
     <div class="cycle" aria-label="Ciclo do Manual Vivo">
       <svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/>\x3c/marker>\x3c/defs>${arcs}\x3c/svg>
@@ -866,13 +876,6 @@ function vInicio(){
       ${integ+versoes?`<p><b>${integ}\x3c/b> ${integ===1?"melhoria integrada":"melhorias integradas"} no manual · <b>${versoes}\x3c/b> ${versoes===1?"nova versão de ficha":"novas versões de fichas"}\x3c/p>`:""}
       <div class="actions" style="margin-top:14px"><a class="btn ghost" href="#melhoria">Ver sugestões e melhorias\x3c/a>\x3c/div>\x3c/div>
   \x3c/section>
-  ${isAdmin()||S.config.numerosPublicos?`<section class="rede-n" aria-label="A rede em números">
-    <div><b>${IR.escolas}\x3c/b><span>${IR.escolas===1?"escola":"escolas"}\x3c/span>\x3c/div>
-    <div><b>${IR.turmas}\x3c/b><span>${IR.turmas===1?"turma":"turmas"}\x3c/span>\x3c/div>
-    <div><b>${IR.alunos}\x3c/b><span>alunos\x3c/span>\x3c/div>
-    <div><b>${IR.conc}\x3c/b><span>${IR.conc===1?"atividade realizada":"atividades realizadas"}\x3c/span>\x3c/div>
-    <div><b>${S.manual.length}\x3c/b><span>fichas no manual\x3c/span>\x3c/div>
-  \x3c/section>${isAdmin()?`<p class="small muted" style="margin-top:-12px">${S.config.numerosPublicos?"Estes números estão visíveis para todos os visitantes.":"Só a coordenação vê estes números."} <button type="button" class="linkbtn small" data-act="numeros-publicos">${S.config.numerosPublicos?"Esconder dos visitantes":"Mostrar a todos os visitantes"}\x3c/button>\x3c/p>`:""}`:""}
   <div class="ini-tabs" role="tablist" aria-label="Sobre o projeto">${iniTabs.map(([k,l])=>`<button type="button" role="tab" data-ini="${k}" aria-selected="${ini===k}">${l}\x3c/button>`).join("")}\x3c/div>
   <div class="ini-painel" role="tabpanel">
   ${ini==="ganha"?ganhaInscricao():""}
@@ -889,9 +892,6 @@ function vInicio(){
     ${isAdmin()?"":`<p class="small" style="margin-top:12px">Representa uma entidade, um produtor ou uma associação da comunidade, ou quer ser voluntário? <button type="button" class="linkbtn small" data-act="quero-parceiro">Quero ser parceiro\x3c/button>\x3c/p>`}
   \x3c/section>`:""}
   \x3c/div>
-  ${S.config.folhaVerde||isAdmin()?`<section aria-labelledby="folha-t" style="margin:0 0 22px;padding:18px 20px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-    ${folhaImg(64)}<div style="flex:1;min-width:240px"><h2 id="folha-t" style="margin:0 0 6px;font-size:22px">Sabe o que significa a folha verde?\x3c/h2><p style="margin:0">É o logotipo biológico da União Europeia: garante que um produto foi produzido segundo as regras da agricultura biológica e certificado por um organismo de controlo. Procure-a nas suas compras. Uma mensagem que partilhamos com a Agrobio.\x3c/p>${isAdmin()?`<p class="small" style="margin-top:8px"><button type="button" class="linkbtn small" data-act="folha-verde">${S.config.folhaVerde?"Mudar a imagem da folha verde":"Carregar a imagem oficial da folha verde (só a coordenação vê este aviso)"}\x3c/button>\x3c/p>`:""}\x3c/div>
-  \x3c/section>`:""}
   ${fotosIni.length>=2?`<section aria-labelledby="fx-t"><div class="view-head" style="margin-bottom:10px"><h2 id="fx-t" style="font-size:1.5rem">Das hortas da rede\x3c/h2><a href="#evidencias" class="small">Ver todas as evidências\x3c/a>\x3c/div><div class="faixa-ev">${fotosIni.map(e=>`<img data-asset="${esc(e.asset)}" alt="${esc(e.descricao||"Evidência de uma atividade")}" loading="lazy">`).join("")}\x3c/div>\x3c/section>`:""}
   <section>
     <div class="panel"><div class="view-head" style="margin-bottom:6px"><h3>Últimas contribuições\x3c/h3><a href="#melhoria" class="small">Ver melhoria contínua\x3c/a>\x3c/div>
