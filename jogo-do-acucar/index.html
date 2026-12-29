@@ -822,10 +822,10 @@ body .box.tmx .rt2 .cx .por.c100,body .box.tmx .rt2 .cx .por.c100 *{animation:no
 @media (min-width:700px){.ini .small.mms{white-space:nowrap;max-width:none!important}}
 .ini .mat{display:block;width:max-content;max-width:100%;margin:12px auto 0;padding:8px 14px;color:#0d4585;font-weight:700;font-size:1.05rem;text-decoration:underline;text-underline-offset:3px}
 .casa .apf,.casa .esh,.casa .hbm,.casa .rjp,.casa .mnap,.casa .lmap,.casa #esy{display:none!important}
-.hbt{margin:14px 0 8px;font-size:1.5rem}.hbx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.hub .hbx .btn2{width:auto;margin:0;padding:10px 8px;font-size:1.1rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px}
+.hbt{margin:14px 0 8px;font-size:1.5rem}.hbx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.hub .hbx .btn2{width:auto;margin:0;padding:10px 8px;font-size:1.1rem;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px}
 .hbx .mi{min-height:0!important;height:54px;display:flex;align-items:center;justify-content:center}.hbx .mi svg{height:54px!important;width:auto;min-height:0!important}.hbx .mi .fot{width:48px;height:48px}
 .casa .hub .hbg{grid-template-columns:repeat(5,minmax(0,1fr))!important}.casa .hbg .ans{min-height:170px;font-size:1.3rem}.casa .hbg .mi,.casa .hbg .mi svg{height:74px!important;min-height:0!important}.casa .hbg .mi .fot{width:62px;height:62px}
-@media(max-width:700px){.casa .hub .hbg{grid-template-columns:1fr 1fr!important}.casa .hbg .ans{min-height:126px;font-size:1.05rem}.casa .hbg .ans:last-child{grid-column:1/-1}.hbx{grid-template-columns:1fr 1fr}.hub .hbx .btn2:last-child{grid-column:1/-1}}
+@media(max-width:700px){.casa .hub .hbg{grid-template-columns:1fr 1fr!important}.casa .hbg .ans{min-height:126px;font-size:1.05rem}.casa .hbg .ans:last-child{grid-column:1/-1}.hbx{grid-template-columns:1fr 1fr}.hub .hbx .btn2:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:700px){.tmx .tmo{flex-wrap:wrap;justify-content:center;gap:8px 12px}.tmx .tmo>.fot{width:112px!important;height:112px!important}.tmx .tmo>span{flex:1 1 170px;max-width:210px;min-width:0}.tmx .tmo b{font-size:1.6rem!important}.box.sq2 .sbn.sbn.sbn .sbt{font-size:1.05rem!important;line-height:1.15;white-space:normal!important}.rth>svg{display:none!important}.rth{display:block!important;text-align:center}.rth>div{width:100%}}
 main:has(.mz),#app:has(.mz),body.land #app.wide:has(.mz){max-width:98vw!important;width:98vw!important;box-sizing:border-box;padding-left:0!important;padding-right:0!important;padding-bottom:0!important}
 .box.tmx.mz{box-sizing:border-box;width:100%!important;max-width:none!important;margin:0!important;padding:1.2vh 1.4vh!important;height:calc(100vh - 82px - 5vh);display:flex;flex-direction:column;gap:1.1vh}
@@ -987,7 +987,7 @@ const LV={20:["🃏","Todos os alimentos"],19:["🔎","Espreita o rótulo"],1:["
 const SO1=true;
 const lvn=l=>C==="c1"&&l===1?"De onde vem o açúcar?":C==="s"&&l===1?"Cozinha ou fábrica?":LV[l][1];
 const CY={pre:{n:"Pré-escolar",a:"3–5 anos",lv:[7,8,9,10],q:5,pre:1,cubeQ:1,p:0,days:2,hide:0,t:[2,.15,5,.4]},
-c1:{n:"1.º ciclo",a:"6–9 anos",lv:[13,1,10,4,18,17],q:6,wh:1,cubeQ:0,p:0,days:2,hide:0,t:[2,.15,5,.4]},
+c1:{n:"1.º ciclo",a:"6–9 anos",lv:[13,1,10,4,17],q:6,wh:1,cubeQ:0,p:0,days:2,hide:0,t:[2,.15,5,.4]},
 c2:{n:"2.º ciclo",a:"10–11 anos",lv:[3,1,15,16,17],q:8,cubeQ:0,p:1,days:2,hide:0,t:[2,.15,5,.4]},
 c3:{n:"3.º ciclo",a:"12–14 anos",lv:[3,1,16,15,17],q:10,cubeQ:0,p:1,days:2,hide:0,t:[1.5,.1,4,.3]},
 s:{n:"Secundário",a:"15–18 anos",lv:[3,1,16,12,17],q:10,cubeQ:0,p:1,days:3,hide:1,t:[1.5,.1,4,.3]}};
@@ -2458,7 +2458,7 @@ function rjNv(){RJ={cod:rjCod(),a:{},d:{}};LC={};LCX=[];LCS=LCD.slice();LCJT=[];
 function tmIni(){TM=1;TMX=0;S={lv:0};tmT();TS=Array(TME).fill(0);G.tm={};EQF=0;CT={};MNF=0;MD=mnNv();tmHub()}
 const vpA=()=>{const m=document.querySelector('meta[name="viewport"]');if(!m)return;const s=Math.min(screen.width,screen.height)<560&&matchMedia("(orientation:landscape)").matches&&TM,c=s?"width=1180, viewport-fit=cover":"width=device-width, initial-scale=1, viewport-fit=cover";if(m.content!==c){m.content=c;setTimeout(()=>window.dispatchEvent(new Event("resize")),120)}};
 window.addEventListener("orientationchange",()=>setTimeout(vpA,250));window.addEventListener("resize",()=>vpA());
-let CS=0;const HBX=[13,4,18,10,17],HBE=l=>{TM=0;T=null;G.seq=[];G.tm=G.tm||{};start(l)};
+let CS=0;const HBX=[13,4,10,17],HBE=l=>{TM=0;T=null;G.seq=[];G.tm=G.tm||{};start(l)};
 // em casa: as mesmas frases, com «família» em vez de «turma», e sem as indicações do apontador
 const csT=n=>{if(n.nodeType===3){const t=n.nodeValue;const u=t.replace(/turma/g,"família").replace(/Turma/g,"Família").replace("Respondam com o corpo!","Toca na tua resposta!").replace("Apontem com o braço!","Toca na tua resposta!");if(u!==t)n.nodeValue=u;return}if(n.nodeType!==1||/^(SCRIPT|STYLE|svg)$/.test(n.nodeName))return;if(n.nodeName==="SMALL"&&/^apontador:/.test(n.textContent)){n.remove();return}[...n.childNodes].forEach(csT)};
 new MutationObserver(l=>{if(CS)l.forEach(x=>x.addedNodes.forEach(csT))}).observe(document.body,{childList:true,subtree:true});
