@@ -490,7 +490,13 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
 .crops{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .crops li{background:var(--panel-2);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
 .crops li.alv::before,.plantar .dot{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;display:inline-block}
-.plantar h3{margin-bottom:8px}
+.panel.plantar{background:var(--s-soft);border-color:transparent;border-radius:18px;padding:18px}
+.plantar h3{margin-bottom:8px;color:var(--s);font-size:1.35rem}
+.plantar .eyebrow{color:var(--s)}
+.plantar .crops li{background:var(--panel)}
+.plantar .crops li.alv::before,.plantar .dot{background:var(--s)}
+.plantar .fontes{margin-top:6px}
+.plantar .fontes summary{cursor:pointer;font-weight:700}
 /* página de entrada: o símbolo do mercado em grande; ao descer, só o menu fica preso ao ecrã */
 body.home .logo{width:236px}
 body.home .brand{gap:24px}
@@ -1101,11 +1107,11 @@ const PLANTAR={"9":[["alface*","espinafre","acelga*","rabanete","cebola*","salsa
 function oQueSePlanta(M){
   const d=PLANTAR[M.m];if(!d)return"";
   const L=a=>`<ul class="crops">${a.map(x=>x.endsWith("*")?`<li class="alv">${esc(x.slice(0,-1))}\x3c/li>`:`<li>${esc(x)}\x3c/li>`).join("")}\x3c/ul>`;
-  const u="https:"+"/\/quem-se-da-com-quem.vercel.app",al="https:"+"/\/calendario-da-horta.vercel.app/#";
+  const u="https:"+"/\/quem-se-da-com-quem.vercel.app";
   return `<div class="panel plantar"><h3>O que se planta em ${M.name.toLowerCase()}\x3c/h3>
     <p class="eyebrow">Semear\x3c/p>${L(d[0])}<p class="eyebrow">Plantar\x3c/p>${L(d[1])}
-    <div class="actions" style="justify-content:flex-start;margin-top:12px">${temAcesso()?`<a class="btn green" href="${u}" target="_blank" rel="noopener" data-uso="recurso:app-quem-se-da:desc">Ver plantas companheiras ↗\x3c/a><a class="btn ghost" href="${al}${M.name.toLowerCase().replace("ç","c")}" target="_blank" rel="noopener" data-uso="recurso:app-calendario:desc">Abrir o Almanaque da Terra ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscreva-se para ver as plantas companheiras\x3c/button>`}\x3c/div>
-    <p class="small muted" style="margin-top:10px">${d[0].some(x=>x.endsWith("*"))?`<i class="dot" aria-hidden="true">\x3c/i> Semeia-se em alvéolos e planta-se mais tarde (Ficha 26). As outras semeiam-se diretamente na terra. `:""}Datas para o litoral de Portugal continental; as fontes estão no Almanaque da Terra.\x3c/p>\x3c/div>`;
+    <div class="actions" style="justify-content:flex-start;margin-top:12px">${temAcesso()?`<a class="btn green" href="${u}" target="_blank" rel="noopener" data-uso="recurso:app-quem-se-da:desc">Ver plantas companheiras ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscreva-se para ver as plantas companheiras\x3c/button>`}\x3c/div>
+    <p class="small muted" style="margin-top:10px">${d[0].some(x=>x.endsWith("*"))?`<i class="dot" aria-hidden="true">\x3c/i> Semeia-se em alvéolos e planta-se mais tarde (Ficha 26). As outras semeiam-se diretamente na terra. `:""}Datas para o litoral de Portugal continental.\x3c/p><details class="small muted fontes"><summary>Fontes\x3c/summary>Hortas Biológicas (calendário por regiões, Almanaque Borda d’Água e calêndula); Câmara Municipal de Guimarães; Projeto Horta na Escola, Câmara Municipal de Lisboa; Plantar Portugal; Agente Agrícola; Hortas Urbanas de Setúbal; Portugal Resident.\x3c/details>\x3c/div>`;
 }
 function vCalendario(){
   if(F.cal==null)F.cal=curMonthIdx();
