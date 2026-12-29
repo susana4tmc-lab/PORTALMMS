@@ -257,7 +257,7 @@ td.n,th.n{text-align:right}
 .flow i{font-style:normal;color:var(--muted)}
 
 /* evidências */
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.mes-ev{font-size:1.15rem;margin:22px 0 10px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .ev{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .ev .media{aspect-ratio:4/3;max-width:100%;background:var(--panel-2);display:grid;place-items:center;color:var(--muted);font-weight:700;font-size:.85rem;overflow:hidden}
 .ev .media img,.ev .media video{width:100%;height:100%;object-fit:cover}
@@ -691,6 +691,15 @@ const MEMBRO=()=>byId("membros",ME.id||"_");
 const papel=()=>ME.isOwner?"admin":(MEMBRO()?.papel||"professor");
 const isAdmin=()=>papel()==="admin";
 const isCoord=()=>isAdmin()||papel()==="coordenador";
+const MES_EX=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const quandoEv=e=>e.quando||((byId("atividades",e.atividade)||{}).data||"").slice(0,10);
+const quandoTxt=q=>{if(!q)return"";const [a,m,d]=q.split("-");return (d?+d+" de ":"")+MES_EX[+m-1]+" de "+a};
+const ordEv=(a,b)=>{const x=quandoEv(a),y=quandoEv(b);return x&&y?(x.localeCompare(y)||(a.criado||"").localeCompare(b.criado||"")):x?-1:y?1:(a.criado||"").localeCompare(b.criado||"")};
+const anoDoMes=q=>{const [a,m]=q.split("-").map(Number);return m>=9?a+"/"+(a+1):(a-1)+"/"+a};
+function mesesEv(at){const L=[],h=new Date();let a=h.getFullYear(),m=h.getMonth()+1;for(let i=0;i<30;i++){L.push(a+"-"+String(m).padStart(2,"0"));if(--m<1){m=12;a--}}if(at&&!L.includes(at))L.unshift(at);return L.map(k=>[k,quandoTxt(k)])}
+const camposQuando=q=>fld("Mês em que aconteceu",sel("mes",mesesEv((q||"").slice(0,7)),(q||"").slice(0,7),"Escolha o mês"))+fld("Dia (se souber)",inp("dia",q&&q.length>7?+q.slice(8,10):"","number",'min="1" max="31" inputmode="numeric" placeholder="Pode deixar vazio"'));
+function lerQuando(fd){const m=fd.get("mes"),d=+(fd.get("dia")||0);if(!m)fail("Escolha o mês em que aconteceu.");if(!d)return m;const [a,k]=m.split("-").map(Number);if(d<1||d>new Date(a,k,0).getDate())fail("Esse dia não existe no mês escolhido.");return m+"-"+String(d).padStart(2,"0")}
+function quandoDaAtividade(id){const a=byId("atividades",id);if(a&&a.data){const me=$("#i-mes"),k=a.data.slice(0,7);if(![...me.options].some(o=>o.value===k))me.add(new Option(quandoTxt(k),k));me.value=k;$("#i-dia").value=+a.data.slice(8,10)||""}}
 const anoLetivo=()=>S.config.anoLetivo||"2026/2027";
 const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
 const pct=(a,b)=>b?Math.round(100*a/b):0;
@@ -1195,13 +1204,13 @@ function vAtividades(){
 
  
 function vEvidencias(){
-  let E=S.evidencias.filter(e=>e.estado!=="Recusada"||isCoord()||e.autor===ME.id).sort((a,b)=>(b.criado||"").localeCompare(a.criado||""));
+  let E=S.evidencias.filter(e=>e.estado!=="Recusada"||isCoord()||e.autor===ME.id).sort(ordEv);
   if(F.esc)E=E.filter(e=>e.escola===F.esc);
   if(F.tipo&&TIPOS_EV.includes(F.tipo))E=E.filter(e=>e.tipo===F.tipo);
   return `<div class="view-head"><div><p class="eyebrow">O que fica de cada atividade\x3c/p><h2>Evidências\x3c/h2><p>Fotografias, vídeos, trabalhos dos alunos, cartazes e relatórios, ligados à escola, à ficha, ao professor e ao ano letivo. Deixam de se perder em e-mails e telemóveis e entram nos relatórios.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>\x3c/div>
   <div class="filters">${escSelect()}<select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_EV.map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>\x3c/div>
-  ${E.length?`<div class="gallery">${E.map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))} · ${fmtShort(e.criado)}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isAdmin()&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="editar-ev" data-id="${e.id}">Corrigir\x3c/button> `:""}${isAdmin()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`
+  ${E.length?[...new Set(E.map(e=>quandoEv(e).slice(0,7)))].map(k=>`<h3 class="mes-ev">${k?quandoTxt(k).replace(/^./,c=>c.toUpperCase()):"Sem data"}\x3c/h3>${k||!isAdmin()?"":`<p class="small muted" style="margin:0 0 8px">Carregue em «Corrigir» para indicar o mês em que aconteceram.\x3c/p>`}<div class="gallery">${E.filter(e=>quandoEv(e).slice(0,7)===k).map(e=>{const f=ficha(e.ficha);return`<div class="ev"><div class="media">${evMedia(e)}\x3c/div><div class="body"><div class="chips"><span class="tag">${esc(e.tipo)}\x3c/span><span class="tag ${e.estado==="Validada"?"ok":e.estado==="Recusada"?"no":"wait"}">${esc(e.estado||"Pendente")}\x3c/span>\x3c/div><p>${esc(e.descricao||"")}\x3c/p>${e.estado==="Recusada"?`<p class="small"><b>Motivo:\x3c/b> ${esc(e.motivo||"")}${e.notaRecusa?` — ${esc(e.notaRecusa)}`:""}. O ficheiro foi apagado; pode enviar outro.\x3c/p>`:""}<span class="muted small">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a> · `:""}${esc(escNome(e.escola))} · ${esc(e.professor||nm(e.autor))}${quandoEv(e)?" · "+quandoTxt(quandoEv(e)):""}\x3c/span>${isCoord()&&e.estado==="Recusada"?`<button class="btn sm ghost" data-act="apagar-ev" data-id="${e.id}">Apagar este registo\x3c/button>`:""}${isAdmin()&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="editar-ev" data-id="${e.id}">Corrigir\x3c/button> `:""}${isAdmin()&&e.estado!=="Validada"&&e.estado!=="Recusada"?`<button class="btn sm ghost" data-act="validar-ev" data-id="${e.id}">Validar\x3c/button> <button class="btn sm ghost" data-act="recusar-ev" data-id="${e.id}" title="Apaga o ficheiro e regista o motivo">Recusar\x3c/button>${(n=>n>1?` <button class="btn sm ghost" data-act="validar-grupo" data-id="${esc(e.grupo)}">Validar as ${n} deste envio\x3c/button>`:"")(e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Validada"&&x.estado!=="Recusada").length:0)}`:""}\x3c/div>\x3c/div>`}).join("")}\x3c/div>`).join("")
   :`<div class="empty"><b>Ainda não há evidências.\x3c/b>Depois de uma atividade, junte as fotografias ou os trabalhos da turma. Antes de partilhar imagens de alunos, confirme que tem a autorização dos encarregados de educação.<button class="btn sm" data-act="nova-evidencia">Adicionar evidência\x3c/button>\x3c/div>`}`;
 }
 
@@ -1797,7 +1806,7 @@ ${I.parcAct===1?"1 parceiro esteve presente":I.parcAct+" parceiros estiveram pre
 function vRelatorios(){
   if(!isAdmin()&&!__mms.escolaId())return `<div class="empty"><b>O relatório da escola abre com o código da escola.\x3c/b><p class="small">Cada escola inscrita vê e descarrega aqui o seu relatório: atividades realizadas, turmas e alunos abrangidos e áreas de saúde trabalhadas.\x3c/p><div class="actions" style="justify-content:center;margin-top:10px"><button class="btn green" data-act="perfil">Introduzir o código da escola\x3c/button><button class="btn ghost" data-act="inscricao">Inscrever escola ou turma\x3c/button>\x3c/div>\x3c/div>`;
   const I=indicadores(scopeFilter());
-  const fotos=I.evid.filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,12);
+  const fotos=I.evid.slice().sort(ordEv).filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,12);
   const done=I.done.slice().sort((a,b)=>(a.data||"").localeCompare(b.data||""));
   return `<div class="view-head"><div><p class="eyebrow">Gerados a partir dos registos\x3c/p><h2>${isAdmin()?"Relatórios":"Relatório da escola"}\x3c/h2><p>${isAdmin()?"Relatório da escola, do agrupamento, da freguesia ou do projeto global, com indicadores, áreas PNSE 2030, atividades realizadas e fotografias validadas. Pode copiar o texto para o relatório de avaliação do PNSE.":"O relatório da sua escola neste ano letivo, sempre atualizado com o que os professores registam: indicadores, áreas de saúde trabalhadas, atividades realizadas e fotografias validadas. Pode descarregá-lo e usá-lo como guia para a avaliação das suas atividades."}\x3c/p>\x3c/div>
     <div class="actions"><button class="btn ghost" data-act="copiar" data-target="rep-txt">Copiar texto-resumo\x3c/button>${downloads?`<button class="btn green" data-act="pdf-relatorio">Descarregar relatório (PDF)\x3c/button><button class="btn ghost" data-act="descarregar-relatorio">Versão editável\x3c/button>`:""}\x3c/div>\x3c/div>
@@ -1929,6 +1938,7 @@ function formEvidencia(preFicha){
   const A=acts().filter(a=>a.estado==="Concluída"||a.estado==="Em preparação").sort((a,b)=>(b.data||"").localeCompare(a.data||""));
   openModal("Adicionar evidência",`
    ${fld("Atividade",sel("atividade",A.map(a=>[a.id,`${fmtShort(a.data)} · ${a.titulo}`]),"",preFicha?null:"Sem atividade associada"),true)}
+   ${camposQuando("")}
    ${fld("Ficha",sel("ficha",fichaOpts(),preFicha||"","—"))}
    ${fld("Tipo",sel("tipo",TIPOS_EV,"Fotografia"))}
    ${fld("Professor(a)",inp("professor",ME.name))}
@@ -1943,8 +1953,8 @@ function formEvidencia(preFicha){
     if(files.length>10)fail("Escolha no máximo 10 ficheiros de cada vez.");
     const big=files.find(f=>f.size>20*1024*1024);if(big)fail(`O ficheiro «${big.name}» tem mais de 20 MB. Reduza-o ou partilhe por link.`);
     if(!fd.get("consent"))fail("Confirme que nos ficheiros não há crianças identificáveis.");
-    const actId=fd.get("atividade"), act=byId("atividades",actId);
-    const d={tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim()||(act&&act.professor)||"",descricao:(fd.get("descricao")||"").trim(),atividade:actId||null,ficha:fd.get("ficha")?+fd.get("ficha"):(act?act.ficha:null),escola:act?act.escola:myEsc(),anoLetivo:anoLetivo(),autor:ME.id,criado:now(),estado:"Pendente",link};
+    const actId=fd.get("atividade"), act=byId("atividades",actId),quando=lerQuando(fd);
+    const d={quando,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim()||(act&&act.professor)||"",descricao:(fd.get("descricao")||"").trim(),atividade:actId||null,ficha:fd.get("ficha")?+fd.get("ficha"):(act?act.ficha:null),escola:act?act.escola:myEsc(),anoLetivo:anoDoMes(quando),autor:ME.id,criado:now(),estado:"Pendente",link};
     const msgErro=c=>c==="too_large"?"O ficheiro tem mais de 20 MB. Reduza-o ou partilhe por link.":c==="unsupported_type"?"Este tipo de ficheiro não é aceite. Use imagem, vídeo MP4/WebM ou PDF.":c==="quota_or_state"?"O espaço de ficheiros está cheio. Use um link.":"Não foi possível enviar o ficheiro. Tente outra vez ou use um link.";
     if(!files.length){await add("evidencias",d);toast("Evidência partilhada. Fica pendente até a coordenação validar.");return}
     const grupo="g"+Date.now().toString(36);let ok=0,erro="";const falhas=[];
@@ -1957,6 +1967,7 @@ function formEvidencia(preFicha){
     if(!ok)fail(erro||"Não foi possível enviar os ficheiros.");
     toast(falhas.length?`Enviadas ${ok} de ${files.length}. Não foi possível enviar: ${falhas.join(", ")}.`:(ok===1?"Evidência partilhada. Fica pendente até a coordenação validar.":`${ok} evidências partilhadas. Ficam pendentes até a coordenação validar.`),falhas.length?1:0);
   },"Fica associada à escola, à ficha, a si e ao ano letivo.");
+  const at=$("#i-atividade");at.addEventListener("change",()=>quandoDaAtividade(at.value));if(at.value)quandoDaAtividade(at.value);
 }
 function formCorrigirEv(e){
   if(!e)return;
@@ -1965,6 +1976,7 @@ function formCorrigirEv(e){
   openModal("Corrigir evidência",`
    ${fld("Escola",sel("escola",S.escolas.map(x=>[x.id,x.nome]),e.escola,"Escolha a escola"),true)}
    ${fld("Atividade",sel("atividade",deEsc(e.escola),e.atividade||"","Sem atividade associada"),true,"Só aparecem as atividades da escola escolhida.")}
+   ${camposQuando(quandoEv(e))}
    ${fld("Ficha",sel("ficha",fichaOpts(),e.ficha||"","—"))}
    ${fld("Tipo",sel("tipo",TIPOS_EV,e.tipo))}
    ${fld("Professor(a)",inp("professor",e.professor),true)}
@@ -1974,13 +1986,14 @@ function formCorrigirEv(e){
   async fd=>{
     if(!fd.get("escola"))fail("Escolha a escola.");
     const D={__delete__:true};
-    const d={escola:fd.get("escola"),atividade:fd.get("atividade")||D,ficha:fd.get("ficha")?+fd.get("ficha"):D,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim(),descricao:(fd.get("descricao")||"").trim()};
+    const quando=lerQuando(fd);
+    const d={quando,anoLetivo:anoDoMes(quando),escola:fd.get("escola"),atividade:fd.get("atividade")||D,ficha:fd.get("ficha")?+fd.get("ficha"):D,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim(),descricao:(fd.get("descricao")||"").trim()};
     for(const x of (fd.get("todas")&&irmas.length>1?irmas:[e]))await put("evidencias/"+x.id,{...d},"update");
     toast("Evidência corrigida.");
   },"Ao guardar, a fotografia mantém-se e só muda a informação.");
   const es=$("#i-escola"),at=$("#i-atividade"),fi=$("#i-ficha");
   es.addEventListener("change",()=>{at.innerHTML=`<option value="">Sem atividade associada\x3c/option>`+deEsc(es.value).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}\x3c/option>`).join("")});
-  at.addEventListener("change",()=>{const a=byId("atividades",at.value);if(a&&a.ficha)fi.value=String(a.ficha)});
+  at.addEventListener("change",()=>{const a=byId("atividades",at.value);if(a&&a.ficha)fi.value=String(a.ficha);quandoDaAtividade(at.value)});
 }
 function formRecurso(){
   openModal("Partilhar recurso",`
@@ -2582,8 +2595,8 @@ function vArquivo(){
     <div><h4>Cópia de segurança\x3c/h4><p class="small">Descarregue uma cópia completa no início e no fim de cada período. O manual original (.docx) e o Excel continuam na pasta do projeto no Drive.\x3c/p>\x3c/div>\x3c/div>\x3c/section>`;
 }
 function csvEv(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const head=["Data","Ano letivo","Escola","Ficha","Atividade","Professor(a)","Tipo","Descrição","Estado","Ficheiro/link"];
-  const rows=S.evidencias.slice().sort((a,b)=>(a.criado||"").localeCompare(b.criado||"")).map(e=>[fmtD(e.criado),e.anoLetivo,escNome(e.escola),e.ficha?"Ficha "+e.ficha:"",(byId("atividades",e.atividade)||{}).titulo,e.professor||nm(e.autor),e.tipo,e.descricao,e.estado,e.link||(e.asset?"ficheiro no portal":"")].map(q).join(";"));
+  const head=["Quando aconteceu","Data de envio","Ano letivo","Escola","Ficha","Atividade","Professor(a)","Tipo","Descrição","Estado","Ficheiro/link"];
+  const rows=S.evidencias.slice().sort(ordEv).map(e=>[quandoTxt(quandoEv(e)),fmtD(e.criado),e.anoLetivo,escNome(e.escola),e.ficha?"Ficha "+e.ficha:"",(byId("atividades",e.atividade)||{}).titulo,e.professor||nm(e.autor),e.tipo,e.descricao,e.estado,e.link||(e.asset?"ficheiro no portal":"")].map(q).join(";"));
   return "﻿"+[head.map(q).join(";"),...rows].join("\r\n")}
 
  
@@ -2921,7 +2934,7 @@ function planeamentoHtml(filter,print){
 }
 function reportPrintHtml(){
   const I=indicadores(scopeFilter());
-  const fotos=I.evid.filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,9);
+  const fotos=I.evid.slice().sort(ordEv).filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,9);
   return `<div class="pdf">\x3cstyle>${PDF_CSS}\x3c/style><div class="hd">${logoImg()}<div><b style="font-family:Grandstander,Arial">Mercado “À Mão de Semear”\x3c/b><small>Relatório ${esc(anoLetivo())} · gerado a ${fmtD(today())}\x3c/small>\x3c/div>\x3c/div>
   <h1>${esc(scopeName())}\x3c/h1>
   <h3>Síntese\x3c/h3>${reportText(I).split("\n\n").map(p=>`<p>${esc(p)}\x3c/p>`).join("")}
@@ -2983,7 +2996,7 @@ function fichaDoc(f){
   <p>Nome do aluno: ______________________________ Data: ____/____/______\x3c/p>`)}
 function reportDoc(){
   const I=indicadores(scopeFilter());
-  const fotos=I.evid.filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,12);
+  const fotos=I.evid.slice().sort(ordEv).filter(e=>e.asset&&/^image\x2f/.test(e.mime||"")&&e.estado==="Validada").slice(0,12);
   return docShell("Relatório "+scopeName(),`<p class="m">Mercado À Mão de Semear · Relatório ${anoLetivo()} · ${fmtD(today())}\x3c/p><h1>${esc(scopeName())}\x3c/h1>
   <h2>Síntese\x3c/h2>${reportText(I).split("\n\n").map(p=>`<p>${esc(p)}\x3c/p>`).join("")}
   <h2>PNSE 2030\x3c/h2><table><tr><th>Área\x3c/th><th>Atividades (real./prev.)\x3c/th><th>Alunos (real./prev.)\x3c/th>\x3c/tr>${I.pn.map(p=>`<tr><td>${esc(p.area)}\x3c/td><td>${p.real} / ${p.prev}\x3c/td><td>${p.alR} / ${p.alP}\x3c/td>\x3c/tr>`).join("")}\x3c/table>
