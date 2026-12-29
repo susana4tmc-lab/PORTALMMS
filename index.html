@@ -1969,14 +1969,15 @@ function formCorrigirEv(e){
    ${fld("Tipo",sel("tipo",TIPOS_EV,e.tipo))}
    ${fld("Professor(a)",inp("professor",e.professor),true)}
    ${fld("Descrição",ta("descricao",e.descricao,"O que se vê, que turma, que momento"),true,"Não escreva nomes de alunos.")}
-   ${irmas.length>1?`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="todas" value="1" checked style="margin-top:3px"><span>Corrigir também as outras fotografias deste envio (${irmas.length} no total)\x3c/span>\x3c/label>`:""}`,
+   ${irmas.length>1?`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="todas" value="1" checked style="margin-top:3px"><span>Corrigir também as outras fotografias deste envio (${irmas.length} no total)\x3c/span>\x3c/label>`:""}
+   <div class="full" style="border-top:1px solid var(--line);padding-top:12px"><button type="button" class="btn sm ghost" style="color:#9b2c1f;border-color:#9b2c1f" data-act="eliminar-ev" data-id="${e.id}">${e.tipo==="Fotografia"?"Eliminar esta fotografia":"Eliminar esta evidência"}\x3c/button>\x3c/div>`,
   async fd=>{
     if(!fd.get("escola"))fail("Escolha a escola.");
     const D={__delete__:true};
     const d={escola:fd.get("escola"),atividade:fd.get("atividade")||D,ficha:fd.get("ficha")?+fd.get("ficha"):D,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim(),descricao:(fd.get("descricao")||"").trim()};
     for(const x of (fd.get("todas")&&irmas.length>1?irmas:[e]))await put("evidencias/"+x.id,{...d},"update");
     toast("Evidência corrigida.");
-  },"A fotografia mantém-se. Só muda a informação.");
+  },"Ao guardar, a fotografia mantém-se e só muda a informação.");
   const es=$("#i-escola"),at=$("#i-atividade"),fi=$("#i-ficha");
   es.addEventListener("change",()=>{at.innerHTML=`<option value="">Sem atividade associada\x3c/option>`+deEsc(es.value).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}\x3c/option>`).join("")});
   at.addEventListener("change",()=>{const a=byId("atividades",at.value);if(a&&a.ficha)fi.value=String(a.ficha)});
@@ -3041,6 +3042,12 @@ document.addEventListener("click",async e=>{
     case"apagar-tarefa":if(b.dataset.confirm){await put("tarefas/"+id,null,"delete");closeModal();toast("Tarefa apagada.")}else{b.dataset.confirm="1";b.textContent="Carregue outra vez para confirmar"}break;
     case"csv-tarefas":save(`Tarefas_gestao_planeamento_${today()}.csv`,csvTarefas());break;
     case"csv-uso":save(`Utilizacao_do_portal_${today()}.csv`,csvUso());break;
+    case"eliminar-ev":{const ev=byId("evidencias",id);if(!ev)break;
+      if(!b.dataset.confirm){b.dataset.confirm="1";b.textContent="Carregue outra vez para eliminar";break}
+      b.disabled=true;let ficou=false;
+      await put("evidencias/"+id,null,"delete");
+      if(ev.asset){try{await __mms.call("apagarFicheiro",{id:ev.asset,auth:__mms.AUTH()})}catch(x){ficou=true}}
+      closeModal();toast(ficou?"Saiu do portal, mas o ficheiro continua na Drive. Pode apagá-lo lá.":(ev.tipo==="Fotografia"?"Fotografia eliminada.":"Evidência eliminada."),ficou?1:0);break}
     case"editar-ev":if(needDb())formCorrigirEv(byId("evidencias",id));break;
     case"validar-ev":await put("evidencias/"+id,{estado:"Validada",validadoPor:ME.id},"update");toast("Evidência validada. Já entra nos relatórios.");break;
     case"novo-recurso":if(needDb())formRecurso();break;
