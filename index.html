@@ -487,6 +487,20 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
 .mes-ini .fichas a.f i{font-style:normal;font-family:var(--font-display);font-weight:800;color:var(--s);min-width:1.8em}
 .mes-ini .fichas a.f:hover span{text-decoration:underline}
 @media (max-width:760px){.mes-ini{grid-template-columns:1fr}.sua{padding:16px}}
+/* página de entrada: o símbolo do mercado em grande; ao descer, só o menu fica preso ao ecrã */
+body.home .logo{width:236px}
+body.home .brand{gap:24px}
+body.home .brand b{font-size:2.1rem}
+body.home .brand .inst{font-size:1.2rem;margin-top:8px}
+body.home .brand small{font-size:1.1rem;margin-top:6px}
+body.home .top{top:var(--topo,0px)}
+@media (max-width:860px){
+  body.home .brand{flex-direction:column;align-items:center;text-align:center;gap:10px}
+  body.home .logo{width:200px}
+  body.home .brand b{font-size:1.4rem}
+  body.home .brand .inst{font-size:1.02rem;margin-top:5px}
+  body.home .brand small{font-size:.95rem;margin-top:3px}
+}
 </style>
 
 <header class="top">
@@ -763,7 +777,14 @@ function statusLine(){
   if(dbState==="none")return`<p class="status err">Não foi possível ligar aos dados do portal. Recarregue a página.\x3c/p>`;
   return`<p class="status err">A ligação aos dados foi interrompida. Recarregue a página.\x3c/p>`;
 }
+function ajustarTopo(){
+  const h=$(".top"),b=$(".top .brand");if(!h||!b)return;
+  if(!document.body.classList.contains("home")){h.style.removeProperty("--topo");return}
+  h.style.setProperty("--topo",-Math.max(0,Math.round(b.getBoundingClientRect().bottom-h.getBoundingClientRect().top))+"px");
+}
+addEventListener("resize",ajustarTopo);
 function render(){
+  document.body.classList.toggle("home",/^#?(inicio)?$/.test(location.hash));ajustarTopo();
   const ae=document.activeElement, aid=ae&&ae.id, sel=ae&&("selectionStart" in ae)?[ae.selectionStart,ae.selectionEnd]:null;
   renderNav();
   const r=route(); let html="";
