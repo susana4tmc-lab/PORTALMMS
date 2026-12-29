@@ -926,7 +926,7 @@ function parceriasInicio(){
 const VIDEO_BASE="https:"+"/\/portalmms.vercel.app/ajuda/";
 const cartaoVideo=()=>`<button type="button" class="vcard" data-act="ver-video"><span class="vthumb"><img src="${VIDEO_BASE}capa.jpg" alt=""><i aria-hidden="true">▶\x3c/i>\x3c/span><span class="vtxt"><b>Ver como se faz\x3c/b><small>Vídeo de 4 minutos: inscrever a escola e usar o portal\x3c/small>\x3c/span>\x3c/button>`;
 function verVideo(){
-  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=5">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=6">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
   const x=$("#modal .x");x&&x.focus();
 }
 function welcome(){
@@ -1427,7 +1427,7 @@ function csvUso(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;const D=uso
   return "\ufeff"+[["Tipo","Nome","Consultas","Descarregamentos","Sem código de escola","Este mês"],...rows].map(r=>r.map(q).join(";")).join("\r\n")}
 
 const GUIA=[
- {t:"Juntar a equipa e inscrever a turma",d:"Não é preciso saber cultivar para começar: professores e alunos aprendem juntos. Combine com a direção e com os colegas quem acompanha a horta e inscreva a turma, para ficar ligada à rede.",dicas:["Bastam uma turma e um professor para começar.","A horta segue o ano letivo: colhe-se em junho, seca em agosto e recomeça em setembro."],acao:["inscricao","Inscrever escola ou turma"]},
+ {t:"Juntar a equipa e inscrever a turma",d:"Não é preciso saber cultivar para começar: professores e alunos aprendem juntos. Combine com a direção e com os colegas quem acompanha a horta e inscreva a turma, para ficar ligada à rede.",dicas:["Bastam uma turma e um professor para começar.","A escola segue o ano letivo: colhe-se até junho, reinicia-se em setembro."],acao:["inscricao","Inscrever escola ou turma"]},
  {t:"Escolher o espaço",d:"Procure um canto com sol durante boa parte do dia e com água por perto. Comece pequeno: um canteiro que as crianças alcancem dos dois lados chega para o primeiro ano.",dicas:["Sem terra disponível? Use caixas, floreiras ou vasos grandes."],fichas:[14]},
  {t:"Ferramentas e segurança",d:"Antes de entrar na horta, a turma conhece as ferramentas, o equipamento de proteção e as regras de segurança.",dicas:["Peça às famílias ferramentas pequenas que já não usem."],fichas:[22]},
  {t:"Preparar o solo",d:"Um solo coberto e vivo dá menos trabalho: folhas secas, cobertura do solo e composto alimentam a terra e poupam regas.",dicas:["Os restos da cantina podem começar já a transformar-se em composto."],fichas:[25,10,28]},
@@ -1439,7 +1439,7 @@ const GUIA=[
 ];
 function vAjuda(){const B="https:"+"/\/portalmms.vercel.app/ajuda/";
   return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como inscrever a escola, abrir o manual e os recursos, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
-  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=5" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
+  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=6" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
   <p class="small muted" style="margin-top:10px">Se ficar com dúvidas, escreva para <a href="mailto:mercadomaodesemear@gmail.com">mercadomaodesemear@gmail.com\x3c/a>.\x3c/p>`}
 function vComecar(){
   const escId=F.esc||MEMBRO()?.escola||"";
