@@ -350,7 +350,9 @@ nav.main details.coord .menu{left:auto;right:0}
 nav.main .menu a{padding:9px 12px}
 nav.main .menu a small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 @media (max-width:860px){
-  #navbtn{display:inline-flex;align-items:center;gap:8px}
+  #navbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex:1 1 auto;min-height:54px;padding:10px 20px;font-size:1.25rem;background:var(--green);border-color:var(--green);color:var(--panel)}
+  #navbtn::before{content:"☰";font-size:1.5rem;line-height:1}
+  #navbtn[aria-expanded="true"]::before{content:"✕"}
   .who{margin-left:0}
   .brand{flex:1 1 100%}
   .brand b{font-size:1.1rem}
