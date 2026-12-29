@@ -1973,6 +1973,7 @@ function formCorrigirEv(e){
   if(!e)return;
   const deEsc=x=>acts().filter(a=>a.escola===x&&(a.estado==="Concluída"||a.estado==="Em preparação"||a.id===e.atividade)).sort((a,b)=>(b.data||"").localeCompare(a.data||"")).map(a=>[a.id,`${fmtShort(a.data)} · ${a.titulo}`]);
   const irmas=e.grupo?S.evidencias.filter(x=>x.grupo===e.grupo&&x.estado!=="Recusada"):[];
+  const quandoAntes=quandoEv(e);
   openModal("Corrigir evidência",`
    ${fld("Escola",sel("escola",S.escolas.map(x=>[x.id,x.nome]),e.escola,"Escolha a escola"),true)}
    ${fld("Atividade",sel("atividade",deEsc(e.escola),e.atividade||"","Sem atividade associada"),true,"Só aparecem as atividades da escola escolhida.")}
@@ -1981,15 +1982,20 @@ function formCorrigirEv(e){
    ${fld("Tipo",sel("tipo",TIPOS_EV,e.tipo))}
    ${fld("Professor(a)",inp("professor",e.professor),true)}
    ${fld("Descrição",ta("descricao",e.descricao,"O que se vê, que turma, que momento"),true,"Não escreva nomes de alunos.")}
-   ${irmas.length>1?`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="todas" value="1" checked style="margin-top:3px"><span>Corrigir também as outras fotografias deste envio (${irmas.length} no total)\x3c/span>\x3c/label>`:""}
+   ${irmas.length>1?`<label class="full small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="todas" value="1" style="margin-top:3px"><span>Aplicar também às outras fotografias deste envio (${irmas.length} no total). Só muda nelas o que alterar agora aqui.\x3c/span>\x3c/label>`:""}
    <div class="full" style="border-top:1px solid var(--line);padding-top:12px"><button type="button" class="btn sm ghost" style="color:#9b2c1f;border-color:#9b2c1f" data-act="eliminar-ev" data-id="${e.id}">${e.tipo==="Fotografia"?"Eliminar esta fotografia":"Eliminar esta evidência"}\x3c/button>\x3c/div>`,
   async fd=>{
     if(!fd.get("escola"))fail("Escolha a escola.");
     const D={__delete__:true};
     const quando=lerQuando(fd);
     const d={quando,anoLetivo:anoDoMes(quando),escola:fd.get("escola"),atividade:fd.get("atividade")||D,ficha:fd.get("ficha")?+fd.get("ficha"):D,tipo:fd.get("tipo"),professor:(fd.get("professor")||"").trim(),descricao:(fd.get("descricao")||"").trim()};
-    for(const x of (fd.get("todas")&&irmas.length>1?irmas:[e]))await put("evidencias/"+x.id,{...d},"update");
-    toast("Evidência corrigida.");
+    const era={escola:e.escola||"",atividade:e.atividade||"",ficha:e.ficha||"",tipo:e.tipo||"",professor:e.professor||"",descricao:e.descricao||""},comum={};
+    Object.keys(era).forEach(k=>{const v=d[k]===D?"":d[k];if(String(v)!==String(era[k]))comum[k]=d[k]});
+    if(quando!==quandoAntes){comum.quando=quando;comum.anoLetivo=d.anoLetivo}
+    const outras=fd.get("todas")&&Object.keys(comum).length?irmas.filter(x=>x.id!==e.id):[];
+    await put("evidencias/"+e.id,{...d},"update");
+    for(const x of outras)await put("evidencias/"+x.id,{...comum},"update");
+    toast(outras.length?`Corrigida esta e mais ${outras.length} deste envio.`:"Evidência corrigida.");
   },"Ao guardar, a fotografia mantém-se e só muda a informação.");
   const es=$("#i-escola"),at=$("#i-atividade"),fi=$("#i-ficha");
   es.addEventListener("change",()=>{at.innerHTML=`<option value="">Sem atividade associada\x3c/option>`+deEsc(es.value).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}\x3c/option>`).join("")});
