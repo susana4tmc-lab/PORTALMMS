@@ -385,7 +385,10 @@ nav.main .menu a small{display:block;font-weight:400;font-size:.8rem;color:var(-
 .vivo{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px}
 .vivo h2{font-size:1.6rem}
 .vivo p{margin-top:10px;color:var(--muted);max-width:56ch}
-.vivo .cycle{width:min(100%,400px)}
+.vivo .cycle{width:min(100%,430px)}
+.vivo .cycle .node{width:33%}
+.vivo .cycle .node span{font-size:.92rem}
+@media (max-width:560px){.vivo .cycle .node{width:34%;padding:6px 3px}.vivo .cycle .node span{font-size:.82rem}}
 .faixa-ev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .faixa-ev img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:var(--panel-2);display:block}
 @media (max-width:900px){.hero,.vivo{grid-template-columns:1fr}.hero-foto{order:-1;width:min(100%,420px)}.hero-foto::before{inset:10px -8px -10px 8px}}
@@ -814,10 +817,9 @@ function vInicio(){
   const R=40, cx=50, cy=50;
   const nodes=stages.map((s,i)=>{const a=-Math.PI/2+i*2*Math.PI/6;return{...s,x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}});
   const arcs=nodes.map((n,i)=>{const m=nodes[(i+1)%6];return`<path d="M${n.x} ${n.y} A ${R} ${R} 0 0 1 ${m.x} ${m.y}" fill="none" stroke="var(--line)" stroke-width="1.2" marker-end="url(#ar)"/>`}).join("");
-  const iniTabs=[["participar","Como participar"],...(ganhaInscricao()?[["ganha","O que ganha a escola"]]:[]),["vivo","Manual Vivo"]];
+  const iniTabs=[["participar","Como participar"],...(ganhaInscricao()?[["ganha","O que ganha a escola"]]:[])];
   const ini=iniTabs.some(t=>t[0]===F.ini)?F.ini:"participar";
   const fotosIni=EV().filter(e=>e.estado==="Validada"&&e.asset&&/^image\x2f/.test(e.mime||"")).sort((a,b)=>(b.criado||"").localeCompare(a.criado||"")).slice(0,4);
-  const proximas=acts().filter(a=>a.data&&a.data>=today()&&a.estado!=="Concluída"&&a.estado!=="Cancelada"&&a.estado!=="Adiada").sort((a,b)=>a.data.localeCompare(b.data)).slice(0,3);
   const feed=[...S.sugestoes.map(x=>({t:x.criado,k:"Sugestão",txt:x.texto,f:x.ficha})),...EV().filter(x=>x.estado==="Validada"||isCoord()).map(x=>({t:x.criado,k:"Evidência",txt:x.descricao||x.tipo,f:x.ficha})),...S.propostas.map(x=>({t:x.criado,k:"Nova atividade",txt:x.titulo})),...S.recursos.filter(x=>x.criado).map(x=>({t:x.criado,k:"Recurso",txt:x.titulo}))].filter(x=>x.t).sort((a,b)=>b.t.localeCompare(a.t)).slice(0,3);
   return `
   ${welcome()}
@@ -835,6 +837,17 @@ function vInicio(){
     \x3c/div>
     <figure class="hero-foto"><img src="${HERO_FOTO}" alt="Mãos de crianças à volta de tabuleiros de sementeira, com etiquetas de alfaces e espinafres">${ficha(26)?`<figcaption><a href="#ficha-${fid(26)}">Ficha 26 · Sementeiras em alvéolos\x3c/a>\x3c/figcaption>`:""}\x3c/figure>
   \x3c/section>`}
+  <section class="vivo" aria-labelledby="vivo-t">
+    <div class="cycle" aria-label="Ciclo do Manual Vivo">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/>\x3c/marker>\x3c/defs>${arcs}\x3c/svg>
+      ${nodes.map(n=>`<a class="node" href="#${n[0]}" style="left:${n.x}%;top:${n.y}%"><i>${n[2]}\x3c/i><span>${n[1]}\x3c/span><small>${n[3]}\x3c/small>\x3c/a>`).join("")}
+      <div class="center"><b>Manual Vivo\x3c/b><small>Cada escola usa, melhora e devolve o manual à rede\x3c/small>\x3c/div>
+    \x3c/div>
+    <div><p class="eyebrow">Como o manual cresce\x3c/p><h2 id="vivo-t">Um manual que cada escola melhora\x3c/h2>
+      <p>Todas as atividades estão ligadas às Aprendizagens Essenciais do 1.º Ciclo: Português, Matemática, Estudo do Meio e Educação Artística podem ser trabalhados a partir da horta e do mercado. E o que cada escola descobre volta a este portal, para ajudar a escola seguinte.\x3c/p>
+      ${integ+versoes?`<p><b>${integ}\x3c/b> ${integ===1?"melhoria integrada":"melhorias integradas"} no manual · <b>${versoes}\x3c/b> ${versoes===1?"nova versão de ficha":"novas versões de fichas"}\x3c/p>`:""}
+      <div class="actions" style="margin-top:14px"><a class="btn ghost" href="#melhoria">Ver sugestões e melhorias\x3c/a>\x3c/div>\x3c/div>
+  \x3c/section>
   ${isAdmin()||S.config.numerosPublicos?`<section class="rede-n" aria-label="A rede em números">
     <div><b>${IR.escolas}\x3c/b><span>${IR.escolas===1?"escola":"escolas"}\x3c/span>\x3c/div>
     <div><b>${IR.turmas}\x3c/b><span>${IR.turmas===1?"turma":"turmas"}\x3c/span>\x3c/div>
@@ -861,26 +874,12 @@ function vInicio(){
     \x3c/ol>
     ${isAdmin()?"":`<p class="small" style="margin-top:12px">Representa uma entidade, um produtor ou uma associação da comunidade, ou quer ser voluntário? <button type="button" class="linkbtn small" data-act="quero-parceiro">Quero ser parceiro\x3c/button>\x3c/p>`}
   \x3c/section>`:""}
-  ${ini==="vivo"?`  <section class="vivo" aria-labelledby="vivo-t">
-    <div class="cycle" aria-label="Ciclo do Manual Vivo">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/>\x3c/marker>\x3c/defs>${arcs}\x3c/svg>
-      ${nodes.map(n=>`<a class="node" href="#${n[0]}" style="left:${n.x}%;top:${n.y}%"><i>${n[2]}\x3c/i><span>${n[1]}\x3c/span><small>${n[3]}\x3c/small>\x3c/a>`).join("")}
-      <div class="center"><b>Manual Vivo\x3c/b><small>Cada escola usa, melhora e devolve o manual à rede\x3c/small>\x3c/div>
-    \x3c/div>
-    <div><p class="eyebrow">Como o manual cresce\x3c/p><h2 id="vivo-t">Um manual que cada escola melhora\x3c/h2>
-      <p>Todas as atividades estão ligadas às Aprendizagens Essenciais do 1.º Ciclo: Português, Matemática, Estudo do Meio e Educação Artística podem ser trabalhados a partir da horta e do mercado. E o que cada escola descobre volta a este portal, para ajudar a escola seguinte.\x3c/p>
-      <p><b>${integ}\x3c/b> ${integ===1?"melhoria integrada":"melhorias integradas"} no manual · <b>${versoes}\x3c/b> ${versoes===1?"nova versão de ficha":"novas versões de fichas"}\x3c/p>
-      <div class="actions" style="margin-top:14px"><a class="btn ghost" href="#melhoria">Ver sugestões e melhorias\x3c/a>\x3c/div>\x3c/div>
-  \x3c/section>`:""}
   \x3c/div>
   ${S.config.folhaVerde||isAdmin()?`<section aria-labelledby="folha-t" style="margin:0 0 22px;padding:18px 20px;background:#fff;border:1px solid #e6dcc8;border-radius:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap">
     ${folhaImg(64)}<div style="flex:1;min-width:240px"><h2 id="folha-t" style="margin:0 0 6px;font-size:22px">Sabe o que significa a folha verde?\x3c/h2><p style="margin:0">É o logotipo biológico da União Europeia: garante que um produto foi produzido segundo as regras da agricultura biológica e certificado por um organismo de controlo. Procure-a nas suas compras. Uma mensagem que partilhamos com a Agrobio.\x3c/p>${isAdmin()?`<p class="small" style="margin-top:8px"><button type="button" class="linkbtn small" data-act="folha-verde">${S.config.folhaVerde?"Mudar a imagem da folha verde":"Carregar a imagem oficial da folha verde (só a coordenação vê este aviso)"}\x3c/button>\x3c/p>`:""}\x3c/div>
   \x3c/section>`:""}
   ${fotosIni.length>=2?`<section aria-labelledby="fx-t"><div class="view-head" style="margin-bottom:10px"><h2 id="fx-t" style="font-size:1.5rem">Das hortas da rede\x3c/h2><a href="#evidencias" class="small">Ver todas as evidências\x3c/a>\x3c/div><div class="faixa-ev">${fotosIni.map(e=>`<img data-asset="${esc(e.asset)}" alt="${esc(e.descricao||"Evidência de uma atividade")}" loading="lazy">`).join("")}\x3c/div>\x3c/section>`:""}
-  <section class="grid g-2">
-    <div class="panel"><div class="view-head" style="margin-bottom:6px"><h3>Próximas atividades\x3c/h3><a href="#calendario" class="small">Ver calendário\x3c/a>\x3c/div>
-      ${proximas.length?`<div class="list">${proximas.map(rowAct).join("")}\x3c/div>`:`<div class="empty">Sem atividades marcadas para os próximos dias.<button class="btn sm" data-act="nova-atividade">Planear atividade\x3c/button>\x3c/div>`}
-    \x3c/div>
+  <section>
     <div class="panel"><div class="view-head" style="margin-bottom:6px"><h3>Últimas contribuições\x3c/h3><a href="#melhoria" class="small">Ver melhoria contínua\x3c/a>\x3c/div>
       ${feed.length?`<div class="list">${feed.map(x=>`<div class="row"><span class="tag ${x.k==="Sugestão"?"wait":x.k==="Evidência"?"ok":"info"}">${x.k}\x3c/span><div><p>${esc(x.txt)}\x3c/p><div class="meta">${x.f?`<a href="#ficha-${fid(x.f)}">Ficha ${x.f}\x3c/a>`:""}<span>${fmtShort(x.t)}\x3c/span>\x3c/div>\x3c/div><span>\x3c/span>\x3c/div>`).join("")}\x3c/div>`
       :`<div class="empty"><b>Ainda não há contribuições.\x3c/b>Quando um professor partilhar uma fotografia, uma dica ou uma dificuldade, aparece aqui.\x3c/div>`}
