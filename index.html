@@ -502,6 +502,10 @@ button.btncomp2 .fl:last-child{display:none}
 .plantar .dot{background:var(--s)}
 .plantar .fontes{margin-top:6px}
 .plantar .fontes summary{cursor:pointer;font-weight:700}
+.ja-insc{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;margin-top:14px;padding:12px 16px;background:var(--green-soft);border-radius:14px;max-width:560px}
+.ja-insc b{display:block;font-family:var(--font-display);font-size:1.1rem}
+.ja-insc span{font-size:.95rem}
+.ja-insc .btn{flex:none}
 /* página de entrada: o símbolo do mercado em grande; ao descer, só o menu fica preso ao ecrã */
 body.home .logo{width:236px}
 body.home .brand{gap:24px}
@@ -846,6 +850,7 @@ function vInicio(){
       <div class="actions" style="margin-top:16px">
         <button class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button> <a class="btn ghost" href="#comecar">Começar a horta do zero\x3c/a>
       \x3c/div>
+      ${isAdmin()||!__mms.acesso()?`<div class="ja-insc"><div><b>Já está inscrito?\x3c/b><span>Professores e escolas entram com o código da escola.\x3c/span>\x3c/div><button type="button" class="btn" data-act="perfil">Entrar\x3c/button>\x3c/div>`:""}
       ${welcome().includes("vcard")?"":cartaoVideo()}
       <p class="mais-links">Ou <a href="#manual">conheça as fichas do manual\x3c/a>, veja <a href="#calendario">o que fazer este mês\x3c/a> e conheça <a href="#coautores">os co-autores\x3c/a>.\x3c/p>
     \x3c/div>
@@ -923,7 +928,7 @@ function verVideo(){
 function welcome(){
   if(!ME.id||!db||dbState!=="ok"||ME.isOwner||(MEMBRO()&&__mms.LS.get("mms-codigo")))return"";
   if(__mms.acesso())return `<section class="welcome"><h3>Já pode abrir o manual e os recursos.\x3c/h3><p>Para registar atividades falta só o código da escola. Está no e-mail da inscrição ou com um colega que já use o portal.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escrever o código\x3c/button><a class="btn ghost" href="#manual">Abrir o manual\x3c/a>\x3c/div>\x3c/section>`;
-  return `<section class="welcome"><h3>Bem-vindo à rede. Diga-nos quem é.\x3c/h3><p>O perfil e a escola servem para associar os seus registos e evidências à escola certa.\x3c/p><div class="actions"><button class="btn green" data-act="perfil">Escolher perfil e escola\x3c/button><button class="btn ghost" data-act="inscricao">A minha escola ou turma ainda não está na rede\x3c/button>\x3c/div>${cartaoVideo()}\x3c/section>`;
+  return "";
 }
 function rowAct(a){
   const f=ficha(a.ficha);
