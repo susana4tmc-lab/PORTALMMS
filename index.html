@@ -475,18 +475,7 @@ details.mes[open]>summary h3::before{transform:rotate(45deg)}
 .sua .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px 28px}
 .sua h3{font-size:1.1rem;margin-bottom:2px}
 .sua .vivo-l{border-top:1px solid var(--line);padding-top:12px;font-size:.95rem}
-.mes-ini{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
-.mes-ini .lado{background:var(--s-soft);padding:18px 22px;display:flex;flex-direction:column;gap:8px}
-.mes-ini .lado h2{font-size:1.7rem;color:var(--s)}
-.mes-ini .lado .tema{font-family:var(--font-display);font-weight:600}
-.mes-ini ul{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:5px;font-size:.95rem}
-.mes-ini ul b{color:var(--s)}
-.mes-ini .fichas{padding:18px 22px;display:flex;flex-direction:column;gap:8px}
-.mes-ini .fichas a.f{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;text-decoration:none;color:var(--ink);padding:6px 0;border-top:1px solid var(--line)}
-.mes-ini .fichas a.f:first-of-type{border-top:0}
-.mes-ini .fichas a.f i{font-style:normal;font-family:var(--font-display);font-weight:800;color:var(--s);min-width:1.8em}
-.mes-ini .fichas a.f:hover span{text-decoration:underline}
-@media (max-width:760px){.mes-ini{grid-template-columns:1fr}.sua{padding:16px}}
+@media (max-width:760px){.sua{padding:16px}}
 .crops{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .crops li{background:var(--panel-2);border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.92rem;display:inline-flex;align-items:center;gap:6px}
 .crops li.alv::before,.plantar .dot{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;display:inline-block}
@@ -857,7 +846,6 @@ function vInicio(){
     <h2 id="parc-t" style="margin:0 0 12px">Parcerias do mercado\x3c/h2>
     <div style="display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center">${parceriasFixas().map(p=>logoOuNome(p,46)).join("")}\x3c/div>
   \x3c/section>`:""}
-  ${mesInicio()}
   <div class="ini-tabs" role="tablist" aria-label="Sobre o projeto">${iniTabs.map(([k,l])=>`<button type="button" role="tab" data-ini="${k}" aria-selected="${ini===k}">${l}\x3c/button>`).join("")}\x3c/div>
   <div class="ini-painel" role="tabpanel">
   ${ini==="ganha"?ganhaInscricao():""}
@@ -1661,22 +1649,6 @@ function suaEscola(){
       <div><h3>Próximas atividades\x3c/h3>${lista(prox,3,"Ainda não há atividades planeadas. Escolha uma ficha do manual e marque a data.")}\x3c/div>
     \x3c/div>
     <p class="vivo-l"><b>Manual Vivo:\x3c/b> ${sug.length?`a sua escola já enviou ${sug.length} ${sug.length===1?"sugestão":"sugestões"}${integ?`, ${integ} ${integ===1?"integrada":"integradas"} no manual`:""}.`:"o que a sua turma descobrir ajuda a escola seguinte."} <a href="#melhoria">${sug.length?"Ver sugestões e melhorias":"Partilhar uma sugestão"}\x3c/a>\x3c/p>
-  \x3c/section>`;
-}
-function mesInicio(){
-  const M=MONTHS[curMonthIdx()];if(!M||!S.manual.length)return"";
-  const mm=String(M.m).padStart(2,"0");
-  const datas=DATAS.filter(d=>d[0].slice(0,2)===mm);
-  const sug=S.manual.filter(f=>(f.meses||[]).includes(M.k)).sort((a,b)=>a.n-b.n);
-  return `<section class="mes-ini m-${M.s}" aria-labelledby="mes-t">
-    <div class="lado"><p class="eyebrow">Este mês na horta\x3c/p><h2 id="mes-t">${M.name}\x3c/h2><p class="tema">${esc(M.theme)}\x3c/p>
-      <ul>${M.tasks.map(t=>`<li><b>${esc(t[1])}:\x3c/b> ${esc(t[2])}\x3c/li>`).join("")}\x3c/ul>
-      ${datas.length?`<p class="small" style="margin-top:4px"><b>Datas:\x3c/b> ${datas.map(d=>`${+d[0].slice(3)} ${MES_AB[M.m-1]} · ${esc(d[1])}`).join("; ")}\x3c/p>`:""}
-    \x3c/div>
-    <div class="fichas"><p class="eyebrow">Fichas sugeridas para ${M.name.toLowerCase()}\x3c/p>
-      ${sug.length?sug.slice(0,4).map(f=>`<a class="f" href="#ficha-${f.id}"><i>${f.n}\x3c/i><span>${esc(f.titulo)}\x3c/span>\x3c/a>`).join(""):`<p class="small muted">Sem fichas associadas a este mês.\x3c/p>`}
-      <div class="actions" style="margin-top:6px"><a class="btn sm ghost" href="#calendario">${sug.length>4?`Ver as ${sug.length} fichas e o calendário`:"Abrir o calendário"}\x3c/a>\x3c/div>
-    \x3c/div>
   \x3c/section>`;
 }
 async function igEnviar(b){
