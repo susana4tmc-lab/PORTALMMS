@@ -874,17 +874,6 @@ function vInicio(){
     <div><b>${IR.conc}\x3c/b><span>${IR.conc===1?"atividade realizada":"atividades realizadas"}\x3c/span>\x3c/div>
     <div><b>${S.manual.length}\x3c/b><span>fichas no manual\x3c/span>\x3c/div>
   \x3c/section>${isAdmin()?`<p class="small muted" style="margin-top:-12px">${S.config.numerosPublicos?"Estes números estão visíveis para todos os visitantes.":"Só a coordenação vê estes números."} <button type="button" class="linkbtn small" data-act="numeros-publicos">${S.config.numerosPublicos?"Esconder dos visitantes":"Mostrar a todos os visitantes"}\x3c/button>\x3c/p>`:""}`:""}
-  <section class="vivo" aria-labelledby="vivo-t">
-    <div class="cycle" aria-label="Ciclo do Manual Vivo">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/>\x3c/marker>\x3c/defs>${arcs}\x3c/svg>
-      ${nodes.map(n=>`<a class="node" href="#${n[0]}" style="left:${n.x}%;top:${n.y}%"><i>${n[2]}\x3c/i><span>${n[1]}\x3c/span><small>${n[3]}\x3c/small>\x3c/a>`).join("")}
-      <div class="center"><b>Manual Vivo\x3c/b><small>Cada escola usa, melhora e devolve o manual à rede\x3c/small>\x3c/div>
-    \x3c/div>
-    <div><p class="eyebrow">Como o manual cresce\x3c/p><h2 id="vivo-t">Um manual que cada escola melhora\x3c/h2>
-      <p>Todas as atividades estão ligadas às Aprendizagens Essenciais do 1.º Ciclo: Português, Matemática, Estudo do Meio e Educação Artística podem ser trabalhados a partir da horta e do mercado. E o que cada escola descobre volta a este portal, para ajudar a escola seguinte.\x3c/p>
-      ${integ+versoes?`<p><b>${integ}\x3c/b> ${integ===1?"melhoria integrada":"melhorias integradas"} no manual · <b>${versoes}\x3c/b> ${versoes===1?"nova versão de ficha":"novas versões de fichas"}\x3c/p>`:""}
-      <div class="actions" style="margin-top:14px"><a class="btn ghost" href="#melhoria">Ver sugestões e melhorias\x3c/a>\x3c/div>\x3c/div>
-  \x3c/section>
   <div class="ini-tabs" role="tablist" aria-label="Sobre o projeto">${iniTabs.map(([k,l])=>`<button type="button" role="tab" data-ini="${k}" aria-selected="${ini===k}">${l}\x3c/button>`).join("")}\x3c/div>
   <div class="ini-painel" role="tabpanel">
   ${ini==="ganha"?ganhaInscricao():""}
@@ -901,6 +890,17 @@ function vInicio(){
     ${isAdmin()?"":`<p class="small" style="margin-top:12px">Representa uma entidade, um produtor ou uma associação da comunidade, ou quer ser voluntário? <button type="button" class="linkbtn small" data-act="quero-parceiro">Quero ser parceiro\x3c/button>\x3c/p>`}
   \x3c/section>`:""}
   \x3c/div>
+  <section class="vivo" aria-labelledby="vivo-t">
+    <div class="cycle" aria-label="Ciclo do Manual Vivo">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/>\x3c/marker>\x3c/defs>${arcs}\x3c/svg>
+      ${nodes.map(n=>`<a class="node" href="#${n[0]}" style="left:${n.x}%;top:${n.y}%"><i>${n[2]}\x3c/i><span>${n[1]}\x3c/span><small>${n[3]}\x3c/small>\x3c/a>`).join("")}
+      <div class="center"><b>Manual Vivo\x3c/b><small>Cada escola usa, melhora e devolve o manual à rede\x3c/small>\x3c/div>
+    \x3c/div>
+    <div><p class="eyebrow">Como o manual cresce\x3c/p><h2 id="vivo-t">Um manual que cada escola melhora\x3c/h2>
+      <p>Todas as atividades estão ligadas às Aprendizagens Essenciais do 1.º Ciclo: Português, Matemática, Estudo do Meio e Educação Artística podem ser trabalhados a partir da horta e do mercado. E o que cada escola descobre volta a este portal, para ajudar a escola seguinte.\x3c/p>
+      ${integ+versoes?`<p><b>${integ}\x3c/b> ${integ===1?"melhoria integrada":"melhorias integradas"} no manual · <b>${versoes}\x3c/b> ${versoes===1?"nova versão de ficha":"novas versões de fichas"}\x3c/p>`:""}
+      <div class="actions" style="margin-top:14px"><a class="btn ghost" href="#melhoria">Ver sugestões e melhorias\x3c/a>\x3c/div>\x3c/div>
+  \x3c/section>
   ${fotosIni.length>=2?`<section aria-labelledby="fx-t"><div class="view-head" style="margin-bottom:10px"><h2 id="fx-t" style="font-size:1.5rem">Das hortas da rede\x3c/h2><a href="#evidencias" class="small">Ver todas as evidências\x3c/a>\x3c/div><div class="faixa-ev">${fotosIni.map(e=>`<img data-asset="${esc(e.asset)}" alt="${esc(e.descricao||"Evidência de uma atividade")}" loading="lazy">`).join("")}\x3c/div>\x3c/section>`:""}
   <section>
     <div class="panel"><div class="view-head" style="margin-bottom:6px"><h3>Últimas contribuições\x3c/h3><a href="#melhoria" class="small">Ver melhoria contínua\x3c/a>\x3c/div>
@@ -926,7 +926,7 @@ function parceriasInicio(){
 const VIDEO_BASE="https:"+"/\/portalmms.vercel.app/ajuda/";
 const cartaoVideo=()=>`<button type="button" class="vcard" data-act="ver-video"><span class="vthumb"><img src="${VIDEO_BASE}capa.jpg" alt=""><i aria-hidden="true">▶\x3c/i>\x3c/span><span class="vtxt"><b>Ver como se faz\x3c/b><small>Vídeo de 4 minutos: inscrever a escola e usar o portal\x3c/small>\x3c/span>\x3c/button>`;
 function verVideo(){
-  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=4">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box vbox">\x3cheader><div><h3 id="m-t">Ver como se faz\x3c/h3><p class="small muted" style="margin-top:4px">Tem legendas e música, sem voz.\x3c/p>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header><div class="vplay"><video controls autoplay playsinline poster="${VIDEO_BASE}capa.jpg" src="${VIDEO_BASE}como-usar-o-portal.mp4?v=5">O seu navegador não mostra este vídeo.\x3c/video><div class="actions"><button type="button" class="btn green" data-act="inscricao">Inscrever escola ou turma\x3c/button><button type="button" class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>\x3c/div>`;
   const x=$("#modal .x");x&&x.focus();
 }
 function welcome(){
@@ -1439,7 +1439,7 @@ const GUIA=[
 ];
 function vAjuda(){const B="https:"+"/\/portalmms.vercel.app/ajuda/";
   return `<div class="view-head"><div><p class="eyebrow">Ajuda\x3c/p><h2>Ver como se faz\x3c/h2><p>Em três minutos, como inscrever a escola, abrir o manual e os recursos, registar atividades e obter o relatório. Tem legendas e música, sem voz.\x3c/p>\x3c/div>\x3c/div>
-  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=4" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
+  <section class="panel" style="padding:10px"><video controls preload="none" playsinline width="1920" height="1080" poster="${B}capa.jpg" src="${B}como-usar-o-portal.mp4?v=5" style="width:100%;height:auto;display:block;border-radius:12px;background:#234b27">O seu navegador não mostra este vídeo.\x3c/video>\x3c/section>
   <p class="small muted" style="margin-top:10px">Se ficar com dúvidas, escreva para <a href="mailto:mercadomaodesemear@gmail.com">mercadomaodesemear@gmail.com\x3c/a>.\x3c/p>`}
 function vComecar(){
   const escId=F.esc||MEMBRO()?.escola||"";
