@@ -237,7 +237,7 @@ td.n,th.n{text-align:right}
 .garden{background:var(--s-soft);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
 .garden h2{color:var(--s)}
 .tasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.tasks li{display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+.tasks li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 10px}
 .tasks .ic{grid-row:span 2;width:28px;height:28px;border-radius:8px;background:var(--panel);color:var(--s);display:grid;place-items:center;font-weight:800;font-family:var(--font-display)}
 .tasks b{font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--s)}
 .dates{display:flex;flex-direction:column;gap:6px}
@@ -295,6 +295,7 @@ td.n,th.n{text-align:right}
 .x{background:none;border:0;font-size:1.5rem;line-height:1;color:var(--muted);padding:2px 6px}
 form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 form.f .full{grid-column:1/-1}
+.modal .box,form.f>*{min-width:0}form.f input:not([type=checkbox]):not([type=radio]),form.f select,form.f textarea{max-width:100%;min-width:0}
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
 .fld label,.fld .lbl{font-weight:700;font-size:.88rem}
 .fld .hint{font-size:.8rem;color:var(--muted)}
@@ -303,6 +304,9 @@ form.f .full{grid-column:1/-1}
 .checks{display:flex;flex-wrap:wrap;gap:6px}
 .checks label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.86rem;font-weight:700;background:var(--bg);cursor:pointer}
 .checks input{accent-color:var(--green)}
+@media (max-width:860px){.checks label{white-space:normal;max-width:100%;border-radius:16px;line-height:1.3}.checks input[type=checkbox]{flex:none;width:18px;height:18px}.tag{white-space:normal;max-width:100%;border-radius:14px}}
+.month-view>*,.garden{min-width:0}
+#cform{min-width:0}
 .formfoot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;grid-column:1/-1}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:12px;font-weight:700;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 .toast.err{background:var(--bad)}
@@ -313,7 +317,7 @@ form.f .full{grid-column:1/-1}
 .welcome{background:var(--green-soft);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 
 @media (max-width:900px){
-  .hero,.ficha-body,.month-view{grid-template-columns:1fr}
+  .hero,.ficha-body,.month-view{grid-template-columns:minmax(0,1fr)}
   .ficha-body aside{position:static}
   .phases{grid-template-columns:1fr}
 }
@@ -322,7 +326,7 @@ form.f .full{grid-column:1/-1}
   .brand b{font-size:1.1rem}
   .brand small{font-size:.8rem}
   .brand .inst{font-size:.84rem}
-  form.f{grid-template-columns:1fr}
+  form.f{grid-template-columns:minmax(0,1fr)}
   .ficha-head .big{font-size:3rem}
   .bar{grid-template-columns:80px minmax(0,1fr) 56px}
   .who .nm{display:none}
@@ -1464,7 +1468,7 @@ function vComecar(){
     const fs=(p.fichas||[]).map(n=>ficha(n)).filter(Boolean);
     const ok=temEscola&&fs.length&&fs.some(f=>feitas.has(f.n));
     const parcs=p.parceiros?S.parceiros.filter(x=>!x.inativo&&(x.tipo==="Autarquia"||x.tipo==="Serviços municipais")).slice(0,6):[];
-    return `<section class="panel" style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start">
+    return `<section class="panel" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;align-items:start">
       <span class="tag ${ok?"ok":"dark"}" style="font-size:1rem;min-width:2.2em;text-align:center">${ok?"✓":i+1}\x3c/span>
       <div><h3>${esc(p.t)}${ok?` <span class="tag ok">já iniciado na sua escola\x3c/span>`:""}\x3c/h3>
         <p style="margin-top:4px">${esc(p.d)}\x3c/p>
