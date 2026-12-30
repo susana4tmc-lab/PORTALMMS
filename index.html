@@ -2893,7 +2893,7 @@ const PDF_CSS=`.pdf{font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#
 .pdf .cols .box{margin:0}
 .pdf .chips span{display:inline-block;border:1px solid #cbbfa6;border-radius:99px;padding:1px 7px;margin:0 4px 4px 0;font-size:10px}
 .pdf .pb{page-break-before:always}
-.pdf .m{color:#6f6352;font-size:10px}`;
+.pdf .m{color:#6f6352;font-size:10px}.pdf .small{font-size:10px}`;
 function logoImg(){const m=/url\((["']?)(data:[^"')]+)\1\)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--logo"));return m?`<img src="${m[2]}" alt="">`:""}
 function fichaPrintHtml(f){
   const L=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}\x3c/li>`).join("")}\x3c/ul>`:`<p class="m">—\x3c/p>`;
@@ -2960,6 +2960,30 @@ function reportPrintHtml(){
   ${tarefasTabela(scopeFilter(),true)?`<h3>Gestão e planeamento\x3c/h3>${tarefasTabela(scopeFilter(),true)}`:""}
   ${fotos.length?`<h3>Fotografias\x3c/h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${fotos.map(e=>`<img data-asset="${esc(e.asset)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px">`).join("")}\x3c/div>`:""}\x3c/div>`;
 }
+function paginarPdf(host){
+  const raiz=host.firstElementChild,css=raiz.querySelector("style"),PX=96/25.4,H=Math.floor(268*PX);
+  const pgs=[];let c;
+  const nova=()=>{const p=document.createElement("div");p.className="pdf";p.style.cssText="width:186mm;height:268mm;overflow:hidden";if(css)p.appendChild(css.cloneNode(true));c=document.createElement("div");c.style.cssText="display:flow-root";p.appendChild(c);host.appendChild(p);pgs.push(p)};
+  const cabe=()=>c.getBoundingClientRect().height<=H;
+  const tit=x=>x&&(/^H[1-4]$/.test(x.tagName)||x.classList.contains("parte"));
+  const virar=()=>{const t=[];while(c.children.length>1&&tit(c.lastElementChild))t.unshift(c.removeChild(c.lastElementChild));nova();c.append(...t)};
+  const soTit=()=>[...c.children].every(tit);
+  const partir=el=>{
+    const tab=el.tagName==="TABLE",filhos=tab?[...el.rows]:[...el.children],cab=tab&&filhos.length&&filhos[0].querySelector("th")&&!filhos[0].querySelector("td")?filhos.shift():null;
+    let x,n;const abrir=()=>{x=el.cloneNode(false);if(cab)x.appendChild(cab.cloneNode(true));n=0;c.appendChild(x)};abrir();
+    for(const f of filhos){x.appendChild(f);n++;if(!cabe()){if(n>1){x.removeChild(f);nova();abrir()}else if(!soTit()&&c.children.length>1){c.removeChild(x);virar();abrir()}else continue;x.appendChild(f);n++}}
+  };
+  nova();host.style.width="186mm";raiz.style.width="186mm";
+  [...raiz.children].forEach(el=>{
+    if(el.tagName==="STYLE")return;
+    if(el.classList.contains("pb")){if(c.children.length)nova();return}
+    const h=el.getBoundingClientRect().height;c.appendChild(el);if(cabe())return;
+    c.removeChild(el);
+    if((el.tagName==="TABLE"&&el.rows.length>3&&!(h<=H-90&&el.querySelector("[rowspan]")))||el.tagName==="UL"||(h>H*.6&&el.children.length>1&&!/grid|flex/.test(getComputedStyle(el).display+el.style.display)&&!el.classList.contains("cols"))){partir(el);return}
+    if(c.children.length)virar();c.appendChild(el);
+  });
+  raiz.remove();return pgs;
+}
 async function makePdf(html,filename,footer){
   if(!downloads)return;
   toast("A preparar o PDF…");
@@ -2969,8 +2993,12 @@ async function makePdf(html,filename,footer){
   try{
     await document.fonts?.ready;
     window.scrollTo(0,0);
-    await hydrateImgs(host);const blob=await lib().set({margin:[12,12,16,12],image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],before:".pb",avoid:["tr",".box"]}})
-      .from(host.firstElementChild).toPdf().get("pdf").then(pdf=>{const n=pdf.internal.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(120);pdf.text(footer,12,289);pdf.text(`${i} / ${n}`,198,289,{align:"right"})}}).outputPdf("blob");
+    await hydrateImgs(host);await Promise.all([...host.querySelectorAll("img")].map(m=>m.decode?m.decode().catch(()=>{}):0));
+    host.querySelectorAll("img").forEach(m=>{if(m.style.objectFit!=="cover")return;const d=document.createElement("div");d.style.cssText=m.style.cssText;if(m.src&&m.naturalWidth){d.style.backgroundImage=`url("${m.src}")`;d.style.backgroundSize="cover";d.style.backgroundPosition="center"}else{d.style.background="#f3efe4"}m.replaceWith(d)});
+    const pgs=paginarPdf(host);
+    let w=lib().set({margin:[12,12,16,12],image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:[]}}).from(pgs[0]).toPdf();
+    for(const p of pgs.slice(1))w=w.get("pdf").then(pdf=>{pdf.addPage()}).from(p).toContainer().toCanvas().toPdf();
+    const blob=await w.get("pdf").then(pdf=>{const n=pdf.internal.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(120);pdf.text(footer,12,289);pdf.text(`${i} / ${n}`,198,289,{align:"right"})}}).outputPdf("blob");
     await save(filename,blob);
   }catch(e){toast("Não foi possível gerar o PDF. Use a versão editável.",1)}
   finally{host.remove();window.scrollTo(sx,sy)}
