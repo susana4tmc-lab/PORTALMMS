@@ -705,7 +705,7 @@ function juntarFrases(f){
   const lista=L=>{if(!Array.isArray(L))return L;const o=[];L.forEach(t=>{const p=o[o.length-1];
     if(p&&PARTIDAS.some(([a,b])=>p.endsWith(a)&&t.startsWith(b)))o[o.length-1]=p+" "+t;
     else{const k=t.indexOf("feita pelos alunos \"Termómetro do desperdício\":");if(k>0)o.push(t.slice(0,k+18),t.slice(k+19));else o.push(t)}});
-    return o.map(t=>t.replace(/\[(https?:[^\]]+)\]\(\1\)/,"$1"))};
+    return o.map(t=>t.replace(/\[(https?:[^\]]+)\]\(\1\)/,"$1").replace(/^Guia Prático de Compostagem Doméstica/,"Consultar o Guia Prático de Compostagem Doméstica"))};
   ["ideias","materiais","perguntas"].forEach(k=>{f[k]=lista(f[k])});
   if(f.dinamizar)["antes","durante","depois"].forEach(k=>{f.dinamizar[k]=lista(f.dinamizar[k])});
 }
