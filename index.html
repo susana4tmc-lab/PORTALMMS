@@ -754,7 +754,7 @@ async function boot(){
     if(!db){dbState="none";clearTimeout(timer);render();return}
     COLS.forEach(c=>db.collection(c).onSnapshot(s=>{
       S[c]=s.docs.map(d=>({id:d.id,...d.data()}));
-      if(c==="manual")S[c].forEach(f=>{if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
+      if(c==="manual")S[c].forEach(f=>{if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="anexo-m"){const n=anexoHotel(r.conteudo||"");if(n!==r.conteudo){r.conteudo=n;r.asset="";r.semPecas=true}}});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="app-calendario")r.titulo=(r.titulo||"").replace("Calendário da Horta","Calendário do Mercado – Almanaque da Terra")});
       if(!s.metadata.fromCache){loaded.add(c);if(loaded.size>=3){dbState="ok";clearTimeout(timer)}}
@@ -1025,7 +1025,7 @@ function vManual(){
   const ativos=[F.ano===0?"Pré-escolar":F.ano>0?F.ano+".º ano":"",F.tema,mesN,F.din,q?`“${F.q.trim()}”`:""].filter(Boolean);
   const limpar=ativos.length?` <button type="button" class="linkbtn small" data-act="limpar-manual">Limpar filtros\x3c/button>`:"";
   return `<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2><p>As ${S.manual.length||28} fichas do manual do 1.º Ciclo, com enquadramento curricular, orientações para a inclusão, avaliação e tudo o que as escolas foram acrescentando. Cada alteração gera uma nova versão e as anteriores ficam arquivadas.\x3c/p>\x3c/div>
-    <div class="actions"><button class="btn ghost" data-act="nova-sugestao" data-tipo="Adaptação">Propor adaptação de uma atividade\x3c/button><button class="btn ghost" data-act="nova-proposta">Propor nova atividade\x3c/button>\x3c/div>\x3c/div>
+    <div class="actions"><button class="btn ghost" data-act="nova-sugestao" data-tipo="Adaptação">Propor adaptação de uma atividade\x3c/button><button class="btn ghost" data-act="nova-proposta">Propor nova atividade\x3c/button>${downloads&&temAcesso()?`<button class="btn ghost" data-act="manual-pdf">Descarregar o manual completo (PDF)\x3c/button>`:""}\x3c/div>\x3c/div>
   ${avisoPorta("Inscreva-se para abrir as fichas")}
   ${mTabs()}
   <div class="filters">
@@ -2139,6 +2139,25 @@ async function integrarProposta(p){
   await put("propostas/"+p.id,{estado:"Integrada no manual",ficha:n},"update");
   toast(`Ficha ${n} criada no manual.`);location.hash="ficha-"+fid(n);
 }
+const aeTexto=(f,a)=>(f.ae||[]).filter(x=>x.ano===a).flatMap(x=>(x.itens||[]).map(t=>x.disc+": "+t)).join("\n");
+function aeLer(v,ano){const M=new Map();lines(v).forEach(l=>{const i=l.indexOf(":");if(i<1||!l.slice(i+1).trim())fail(`Aprendizagens do ${ano}.º ano: falta a disciplina em «${l.slice(0,50)}». Escreva, por exemplo, Matemática: ${l.slice(0,30)}`);const d=l.slice(0,i).trim();M.has(d)||M.set(d,[]);M.get(d).push(l.slice(i+1).trim())});return [...M].map(([disc,itens])=>({ano,disc,itens}))}
+function formAnexo(r){
+  if(!r)return;
+  openModal(`Atualizar anexo (v${r.versao||1} → v${(r.versao||1)+1})`,`
+   ${fld("Resumo da alteração",inp("resumo","","text",'placeholder="Ex.: atualizados os níveis do jogo"'),true,"Fica no histórico de versões.")}
+   ${fld("Título",inp("titulo",r.titulo),true)}
+   ${fld("Texto do anexo",`<textarea id="i-conteudo" name="conteudo" style="min-height:46vh">${esc(r.conteudo||"")}\x3c/textarea>`,true,"Deixe uma linha vazia entre parágrafos. Os asteriscos dão forma ao texto: **assim fica a negrito** e *assim fica em itálico*. As linhas com | são tabelas.")}`,
+  async fd=>{
+    if(!needDb())return false;
+    const resumo=(fd.get("resumo")||"").trim(),conteudo=(fd.get("conteudo")||"").trim();
+    if(!resumo)fail("Escreva um resumo da alteração para o histórico.");
+    if(!conteudo)fail("O texto do anexo não pode ficar vazio.");
+    const v=r.versao||1;const {id,...old}=r;
+    await put(`versoes/${r.id}-v${v}`,{...old,ficha:r.id,versao:v,arquivado:now()});
+    await put("recursos/"+r.id,{titulo:fd.get("titulo").trim()||r.titulo,conteudo,asset:r.asset||"",semPecas:!!r.semPecas,versao:v+1,atualizado:today(),historico:[...(r.historico||[]),{versao:v+1,data:today(),resumo,autor:ME.id}]},"update");
+    toast(`Anexo publicado na versão ${v+1}. A versão ${v} ficou arquivada.`);
+  },"A versão atual é arquivada antes da alteração.");
+}
 function formFicha(f){
   const pend=S.sugestoes.filter(s=>s.ficha===f.n&&s.estado!=="Integrada"&&s.estado!=="Não integrada");
   const incl=(f.inclusao||[]).map(i=>`${i.perfil}: ${i.texto}`).join("\n");
@@ -2147,12 +2166,18 @@ function formFicha(f){
    ${fld("Resumo da alteração",inp("resumo","","text",'placeholder="Ex.: acrescentadas orientações para a inclusão"'),true,"Fica no histórico de versões.")}
    ${fld("Título",inp("titulo",f.titulo),true)}
    ${fld("Descrição",ta("descricao",f.descricao),true)}
+   <div class="full"><h4 style="margin:6px 0 0">Aprendizagens Essenciais\x3c/h4><p class="small muted">Uma por linha, no formato «Disciplina: aprendizagem». Ex.: Estudo do Meio: Identificar os insetos da horta\x3c/p>\x3c/div>
+   ${[1,2,3,4].map(a=>fld(a+".º ano",ta("ae"+a,aeTexto(f,a)),true)).join("")}
    ${fld("Antes da atividade",ta("antes",(f.dinamizar?.antes||[]).join("\n")),true,"Um passo por linha")}
    ${fld("Durante a atividade",ta("durante",(f.dinamizar?.durante||[]).join("\n")),true)}
    ${fld("Depois da atividade",ta("depois",(f.dinamizar?.depois||[]).join("\n")),true)}
    ${fld("Orientações para a inclusão",ta("inclusao",incl,"PEA / Sensibilidade sensorial: …"),true,"Uma por linha, no formato Perfil: orientação")}
    ${fld("Materiais",ta("materiais",(f.materiais||[]).join("\n")),true)}
    ${fld("Perguntas orientadoras",ta("perguntas",(f.perguntas||[]).join("\n")),true)}
+   ${fld("Ideias e sugestões de fichas/registos",ta("ideias",(f.ideias||[]).join("\n")),true,"Uma por linha")}
+   ${fld("Competências do Perfil dos Alunos",ta("competencias",(f.competencias||[]).join("\n")),true,"Uma por linha")}
+   ${fld("Autoavaliação do aluno",ta("autoavaliacao",(f.autoavaliacao||[]).join("\n")),true,"Uma frase por linha")}
+   ${fld("Observação do professor",ta("observacao",(f.observacao||[]).join("\n")),true,"Um critério por linha")}
    ${fld("Meses",checks("meses",MONTHS.map(m=>[m.k,m.name.slice(0,3)]),f.meses||[]),true)}
    ${fld("Anos",checks("anos",[["1","1.º"],["2","2.º"],["3","3.º"],["4","4.º"]],(f.anos||[]).map(String)))}
    ${fld("Pré-escolar",sel("pre",[["","Ainda não indicado"],["adaptar","Pode ser feita, com adaptação"]],f.pre||""))}
@@ -2160,10 +2185,10 @@ function formFicha(f){
   async fd=>{
     if(!needDb())return false;
     const resumo=(fd.get("resumo")||"").trim(); if(!resumo)fail("Escreva um resumo da alteração para o histórico.");
-    const sugIds=fd.getAll("sug");
+    const sugIds=fd.getAll("sug"),ae=[1,2,3,4].flatMap(a=>aeLer(fd.get("ae"+a),a));
     const v=f.versao||1;const {id,...old}=f;
     await put(`versoes/${f.id}-v${v}`,{...old,ficha:f.id,arquivado:now()});
-    const ch={titulo:fd.get("titulo").trim()||f.titulo,descricao:fd.get("descricao"),dinamizar:{antes:lines(fd.get("antes")),durante:lines(fd.get("durante")),depois:lines(fd.get("depois"))},
+    const ch={titulo:fd.get("titulo").trim()||f.titulo,descricao:fd.get("descricao"),ae,apoio:f.apoio||"",ideias:lines(fd.get("ideias")),competencias:lines(fd.get("competencias")),autoavaliacao:lines(fd.get("autoavaliacao")),observacao:lines(fd.get("observacao")),dinamizar:{antes:lines(fd.get("antes")),durante:lines(fd.get("durante")),depois:lines(fd.get("depois"))},
       inclusao:lines(fd.get("inclusao")).map(l=>{const i=l.indexOf(":");return i>0?{perfil:l.slice(0,i).trim(),texto:l.slice(i+1).trim()}:{perfil:"Geral",texto:l}}),
       materiais:lines(fd.get("materiais")),perguntas:lines(fd.get("perguntas")),meses:fd.getAll("meses"),anos:fd.getAll("anos").map(Number),pre:fd.get("pre")||"",areasPNSE:fd.getAll("areas"),
       versao:v+1,atualizado:today(),historico:[...(f.historico||[]),{versao:v+1,data:today(),resumo,autor:ME.id,sugestoes:sugIds}]};
@@ -2175,7 +2200,7 @@ function formFicha(f){
 function verArquivo(fidv){
   const arch=S.versoes.filter(v=>v.ficha===fidv).sort((a,b)=>(b.versao||0)-(a.versao||0));
   $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true"><div class="box">\x3cheader><h3>Versões arquivadas\x3c/h3><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header>
-   ${arch.map(v=>`<details class="panel"><summary><b>Versão ${v.versao}\x3c/b> · ${fmtD(v.atualizado)} · arquivada a ${fmtShort(v.arquivado)}\x3c/summary><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px"><p><b>${esc(v.titulo)}\x3c/b>\x3c/p><p class="small">${esc(v.descricao)}\x3c/p><h4>Inclusão\x3c/h4>${li((v.inclusao||[]).map(i=>i.perfil+": "+i.texto))}<h4>Materiais\x3c/h4>${li(v.materiais)}<h4>Como dinamizar\x3c/h4>${li([...(v.dinamizar?.antes||[]),...(v.dinamizar?.durante||[]),...(v.dinamizar?.depois||[])])}\x3c/div>\x3c/details>`).join("")}\x3c/div>\x3c/div>`;
+   ${arch.map(v=>v.conteudo?`<details class="panel"><summary><b>Versão ${v.versao||1}\x3c/b> · arquivada a ${fmtShort(v.arquivado)}\x3c/summary><div class="anexo" style="margin-top:10px">${comQr(mdRender(v.conteudo))}\x3c/div>\x3c/details>`:`<details class="panel"><summary><b>Versão ${v.versao}\x3c/b> · ${fmtD(v.atualizado)} · arquivada a ${fmtShort(v.arquivado)}\x3c/summary><div style="margin-top:10px;display:flex;flex-direction:column;gap:8px"><p><b>${esc(v.titulo)}\x3c/b>\x3c/p><p class="small">${esc(v.descricao)}\x3c/p><h4>Inclusão\x3c/h4>${li((v.inclusao||[]).map(i=>i.perfil+": "+i.texto))}<h4>Materiais\x3c/h4>${li(v.materiais)}<h4>Como dinamizar\x3c/h4>${li([...(v.dinamizar?.antes||[]),...(v.dinamizar?.durante||[]),...(v.dinamizar?.depois||[])])}\x3c/div>\x3c/details>`).join("")}\x3c/div>\x3c/div>`;
 }
 function pessoaRow(c){c=c||{};return `<div class="pessoa-ed"><button type="button" class="x pe-x" data-act="del-pessoa" aria-label="Retirar esta pessoa" title="Retirar esta pessoa">×\x3c/button><input name="pc_nome" value="${esc(c.nome||"")}" placeholder="Nome (ex.: Sr. António Serra; Responsável dos voluntários)" aria-label="Nome"><input name="pc_email" type="email" value="${esc(c.email||"")}" placeholder="E-mail" aria-label="E-mail"><input name="pc_tel" value="${esc(c.telefone||"")}" placeholder="Telefone" aria-label="Telefone"><input name="pc_contrib" value="${esc(c.contributo||"")}" placeholder="Como pode contribuir (ex.: pregões e provérbios; fornecimento de estilha)" aria-label="Contributo"><input name="pc_fichas" value="${esc((c.fichas||[]).join(", "))}" placeholder="Fichas (ex.: 2, 27)" aria-label="Fichas">\x3c/div>`}
 function lerPessoas(fd){const g=k=>fd.getAll(k).map(x=>String(x).trim());const N=g("pc_nome"),E=g("pc_email"),T=g("pc_tel"),C=g("pc_contrib"),Fi=g("pc_fichas");return N.map((n,i)=>({nome:n,email:E[i]||"",telefone:T[i]||"",contributo:C[i]||"",fichas:parseFichas(Fi[i])})).filter(c=>c.nome||c.email||c.telefone)}
@@ -2259,8 +2284,9 @@ function mdRender(txt){
 function verAnexo(r){
   $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box" style="width:min(860px,100%)">\x3cheader><div><p class="eyebrow">${esc(r.fonte||"Manual de Apoio ao Professor")}\x3c/p><h3 id="m-t">${esc(r.titulo)}\x3c/h3><div class="chips" style="margin-top:6px">${(r.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}" data-close>Ficha ${n}\x3c/a>`).join("")}\x3c/div>\x3c/div><button class="x" data-close aria-label="Fechar">×\x3c/button>\x3c/header>
    <div class="anexo">${comQr(mdRender(r.conteudo))}\x3c/div>
-   ${r.asset?`<p class="small">Este anexo tem também as páginas originais do manual, com as imagens e as peças para recortar.\x3c/p>`:r.semPecas?"":`<p class="small muted">As imagens e as peças para recortar deste anexo estão no manual em papel.\x3c/p>`}
-   <div class="actions">${r.asset?`<button class="btn green" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="application/pdf">Descarregar as páginas do manual (PDF)\x3c/button>`:downloads?`<button class="btn green" data-act="pdf-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:desc">Descarregar PDF\x3c/button>`:""}<button class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>`;
+   ${r.asset?`<p class="small">As páginas originais do manual têm as imagens e as peças para recortar.${(r.versao||1)>1?" O texto em vigor é o que está aqui.":""}\x3c/p>`:r.semPecas?"":`<p class="small muted">As imagens e as peças para recortar deste anexo estão no manual em papel.\x3c/p>`}
+   ${(r.historico||[]).length?`<p class="small muted">Versão ${r.versao||1} · ${fmtD(r.atualizado)} · ${esc(r.historico[r.historico.length-1].resumo||"")} <button class="linkbtn small" data-act="ver-versao" data-id="${r.id}">Ver versões anteriores\x3c/button>\x3c/p>`:""}
+   <div class="actions">${downloads?`<button class="btn green" data-act="pdf-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:desc">Descarregar PDF\x3c/button>`:""}${r.asset?`<button class="btn ghost" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="application/pdf">Páginas originais, com imagens (PDF)\x3c/button>`:""}${isAdmin()?`<button class="btn ghost" data-act="editar-anexo" data-id="${r.id}">Atualizar anexo (nova versão)\x3c/button>`:""}<button class="btn ghost" data-close>Fechar\x3c/button>\x3c/div>\x3c/div>\x3c/div>`;
 }
 
  
@@ -2611,7 +2637,7 @@ function vArquivo(){
       <div class="actions" style="margin-top:10px"><a class="btn sm ghost" href="#evidencias">Ver galeria\x3c/a>${downloads?`<button class="btn sm ghost" data-act="csv-ev">Lista de evidências (Excel)\x3c/button>`:""}\x3c/div>`
       :`<p class="small muted" style="margin-top:6px">Ainda sem evidências neste ano letivo. Cada fotografia, vídeo ou documento enviado em Evidências entra aqui automaticamente, ligado à escola, à ficha, ao professor e ao ano letivo.\x3c/p>`}\x3c/div>
     <div class="panel"><h3>Versões anteriores das fichas\x3c/h3>
-      ${V.length?`<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Ficha\x3c/th><th>Versão\x3c/th><th>Arquivada\x3c/th><th>\x3c/th>\x3c/tr>\x3c/thead><tbody>${V.map(v=>`<tr><td>${fNum(v.ficha)} · ${esc(v.titulo)}\x3c/td><td class="n">v${v.versao}\x3c/td><td class="num">${fmtShort(v.arquivado)}\x3c/td><td><button class="linkbtn small" data-act="ver-versao" data-id="${v.ficha}">consultar\x3c/button>\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`
+      ${V.length?`<div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>Ficha\x3c/th><th>Versão\x3c/th><th>Arquivada\x3c/th><th>\x3c/th>\x3c/tr>\x3c/thead><tbody>${V.map(v=>`<tr><td>${v.conteudo?"":fNum(v.ficha)+" · "}${esc(v.titulo)}\x3c/td><td class="n">v${v.versao}\x3c/td><td class="num">${fmtShort(v.arquivado)}\x3c/td><td><button class="linkbtn small" data-act="ver-versao" data-id="${v.ficha}">consultar\x3c/button>\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>`
       :`<p class="small muted" style="margin-top:6px">Todas as fichas estão na versão 1 (o manual de 2026). Quando a coordenação atualiza uma ficha, a versão anterior fica guardada aqui, com a data e o que mudou.\x3c/p>`}\x3c/div>
   \x3c/section>
   <section class="panel"><h3>Comunicações enviadas\x3c/h3>
@@ -2621,7 +2647,7 @@ function vArquivo(){
   <section class="panel"><h3>Onde está guardado\x3c/h3><div class="grid g-3" style="margin-top:8px">
     <div><h4>Registos\x3c/h4><p class="small">Atividades, fichas, sugestões, parceiros e comunicações ficam na base de dados deste portal, com o mesmo acesso que a página.\x3c/p>\x3c/div>
     <div><h4>Ficheiros\x3c/h4><p class="small">Fotografias, vídeos e PDF enviados ficam no armazenamento do portal (até 20 MB cada). Para vídeos longos, use um link do Drive ou YouTube.\x3c/p>${assets?`<button class="linkbtn small" data-act="espaco">Ver espaço ocupado\x3c/button>`:""}\x3c/div>
-    <div><h4>Cópia de segurança\x3c/h4><p class="small">Descarregue uma cópia completa no início e no fim de cada período. O manual original (.docx) e o Excel continuam na pasta do projeto no Drive.\x3c/p>\x3c/div>\x3c/div>\x3c/section>`;
+    <div><h4>Cópia de segurança\x3c/h4><p class="small">Descarregue uma cópia completa no início e no fim de cada período. O manual em vigor é sempre o do portal.\x3c/p>\x3c/div>\x3c/div>\x3c/section>`;
 }
 function csvEv(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const head=["Quando aconteceu","Data de envio","Ano letivo","Escola","Ficha","Atividade","Professor(a)","Tipo","Descrição","Estado","Ficheiro/link"];
@@ -2906,7 +2932,8 @@ const PDF_CSS=`.pdf{font-family:"Atkinson Hyperlegible",Arial,sans-serif;color:#
 .pdf .cols .box{margin:0}
 .pdf .chips span{display:inline-block;border:1px solid #cbbfa6;border-radius:99px;padding:1px 7px;margin:0 4px 4px 0;font-size:10px}
 .pdf .pb{page-break-before:always}
-.pdf .m{color:#6f6352;font-size:10px}.pdf .small{font-size:10px}`;
+.pdf .m{color:#6f6352;font-size:10px}.pdf .small{font-size:10px}
+.pdf.ap{font-size:11px;line-height:1.34}.pdf.ap .box{padding:5px 9px;margin:4px 0}.pdf.ap .cols .box{margin:0}.pdf.ap h3{margin:7px 0 4px}.pdf.ap p{margin-bottom:4px}.pdf.ap ul{margin-bottom:3px}.pdf.ap .parte{margin-top:6px}.pdf.ap li{margin:0}`;
 function logoImg(){const m=/url\((["']?)(data:[^"')]+)\1\)/.exec(getComputedStyle(document.documentElement).getPropertyValue("--logo"));return m?`<img src="${m[2]}" alt="">`:""}
 function fichaPrintHtml(f){
   const L=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}\x3c/li>`).join("")}\x3c/ul>`:`<p class="m">—\x3c/p>`;
@@ -2973,6 +3000,7 @@ function reportPrintHtml(){
   ${tarefasTabela(scopeFilter(),true)?`<h3>Gestão e planeamento\x3c/h3>${tarefasTabela(scopeFilter(),true)}`:""}
   ${fotos.length?`<h3>Fotografias\x3c/h3><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${fotos.map(e=>`<img data-asset="${esc(e.asset)}" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px">`).join("")}\x3c/div>`:""}\x3c/div>`;
 }
+function anexoPrintHtml(r){return `<div class="pdf">\x3cstyle>${PDF_CSS}\x3c/style><div class="hd">${logoImg()}<div><b style="font-family:Grandstander,Arial">Mercado “À Mão de Semear”\x3c/b><small>Manual de Apoio ao Professor · Anexos — Materiais de Apoio\x3c/small>\x3c/div>\x3c/div><h1>${esc(r.titulo)}\x3c/h1>${comQr(mdRender(r.conteudo))}${r.semPecas?"":`<p style="margin-top:14px;font-size:10px;color:#7a6a55"><i>As imagens e as peças para recortar deste anexo estão nas páginas originais, no portal, em Recursos e jogos.\x3c/i>\x3c/p>`}\x3c/div>`}
 function paginarPdf(host){
   const raiz=host.firstElementChild,css=raiz.querySelector("style"),PX=96/25.4,H=Math.floor(268*PX);
   const pgs=[];let c;
@@ -2989,13 +3017,57 @@ function paginarPdf(host){
   nova();host.style.width="186mm";raiz.style.width="186mm";
   [...raiz.children].forEach(el=>{
     if(el.tagName==="STYLE")return;
-    if(el.classList.contains("pb")){if(c.children.length)nova();return}
+    if(el.classList.contains("pb")){if(c.children.length)nova();c.dataset.ini="1";return}
     const h=el.getBoundingClientRect().height;c.appendChild(el);if(cabe())return;
     c.removeChild(el);
     if((el.tagName==="TABLE"&&el.rows.length>3&&!(h<=H-90&&el.querySelector("[rowspan]")))||el.tagName==="UL"||(h>H*.6&&el.children.length>1&&!/grid|flex/.test(getComputedStyle(el).display+el.style.display)&&!el.classList.contains("cols"))){partir(el);return}
     if(c.children.length)virar();c.appendChild(el);
   });
+  for(let i=pgs.length-1;i>0;i--){
+    const b=pgs[i].lastElementChild,a=pgs[i-1].lastElementChild;if(b.dataset.ini||b.getBoundingClientRect().height>H*.3||b.querySelector("table"))continue;
+    const fs=[...b.children];pgs[i-1].classList.add("ap");a.append(...fs);
+    if(a.getBoundingClientRect().height<=H){pgs[i].remove();pgs.splice(i,1)}else{b.append(...fs);pgs[i-1].classList.remove("ap")}
+  }
   raiz.remove();return pgs;
+}
+let manPara=false;
+async function manualPdf(){
+  if(!downloads)return;
+  const partes=[...S.manual.slice().sort((a,b)=>a.n-b.n).map(f=>({t:`Ficha ${f.n} · ${f.titulo}`,v:f.versao||1,h:()=>fichaPrintHtml(f)})),
+    ...S.recursos.filter(r=>r.conteudo&&/^anexo-/.test(r.id)&&r.estado==="Aprovado").sort((a,b)=>a.id.localeCompare(b.id)).map(r=>({t:r.titulo,v:r.versao||1,h:()=>anexoPrintHtml(r)}))];
+  if(!partes.length)return;
+  manPara=false;
+  $("#modal").innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-t"><div class="box"><h3 id="m-t">A preparar o manual completo\x3c/h3><p style="margin:8px 0">São ${S.manual.length} fichas e ${partes.length-S.manual.length} anexos. Pode demorar alguns minutos. Não feche esta página.\x3c/p><progress id="man-p" max="100" value="0" style="width:100%;height:18px">\x3c/progress><p class="small muted" id="man-t" aria-live="polite">A começar…\x3c/p><div class="actions"><button class="btn ghost" id="man-x" type="button">Cancelar\x3c/button>\x3c/div>\x3c/div>\x3c/div>`;
+  $("#man-x").onclick=()=>{manPara=true;closeModal()};
+  const diz=(p,t)=>{const a=$("#man-p"),b=$("#man-t");if(a)a.value=p;if(b)b.textContent=t};
+  const host=()=>{const d=document.createElement("div");d.style.cssText="position:absolute;left:0;top:0;z-index:-1;opacity:0;pointer-events:none";document.body.appendChild(d);return d};
+  const monta=async html=>{const d=host();d.innerHTML=html;await Promise.all([...d.querySelectorAll("img")].map(m=>m.decode?m.decode().catch(()=>{}):0));return {d,p:paginarPdf(d)}};
+  let aberto=null;
+  try{
+    const lib=await loadH2P();await document.fonts?.ready;
+    const opt={margin:[12,12,16,12],image:{type:"jpeg",quality:.8},html2canvas:{scale:1.6,backgroundColor:"#ffffff",useCORS:true,scrollX:0,scrollY:0,logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait",compress:true},pagebreak:{mode:[]}};
+    const capa=`<div class="pdf">\x3cstyle>${PDF_CSS}\x3c/style><div style="height:250mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center"><div style="width:300px">${logoImg().replace("<img ",'<img style="width:300px;height:auto" ')}\x3c/div><h1 style="font-size:34px;margin:34px 0 10px">Manual de Apoio ao Professor\x3c/h1><p style="font-size:18px">1.º Ciclo do Ensino Básico\x3c/p><p style="font-size:14px;margin-top:26px">Agrupamento de Escolas João Villaret · UCC de Loures\x3c/p><p class="m" style="font-size:12px">Versão do portal de ${fmtD(today())}\x3c/p>\x3c/div>\x3c/div>`;
+    const indice=()=>`<div class="pdf">\x3cstyle>${PDF_CSS}.pdf .ind td{padding:2px 6px}\x3c/style><h1>Índice\x3c/h1><table class="ind"><tr><th>Ficha ou anexo\x3c/th><th style="width:56px">Versão\x3c/th><th style="width:56px">Página\x3c/th>\x3c/tr>${partes.map(x=>`<tr><td>${esc(x.t)}\x3c/td><td>${x.v}\x3c/td><td>${x.pg||"000"}\x3c/td>\x3c/tr>`).join("")}\x3c/table>\x3c/div>`;
+    aberto=await monta(indice());let n=2+aberto.p.length;aberto.d.remove();
+    for(const x of partes){if(manPara)return;aberto=await monta(x.h());x.pg=n;n+=aberto.p.length;aberto.d.remove()}
+    const total=n-1;let feitas=0,pdf=null;
+    const passa=async(html,t)=>{
+      aberto=await monta(html);
+      for(const p of aberto.p){
+        if(manPara)return false;
+        if(!pdf)pdf=await lib().set(opt).from(p).toPdf().get("pdf");
+        else{const c=await lib().set(opt).from(p).toContainer().toCanvas().get("canvas");pdf.addPage();pdf.addImage(c.toDataURL("image/jpeg",.8),"JPEG",12,12,186,186*c.height/c.width);c.width=c.height=0}
+        feitas++;diz(Math.round(feitas/total*100),`Página ${feitas} de ${total} · ${t}`);await new Promise(z=>setTimeout(z,0));
+      }
+      aberto.d.remove();return true};
+    if(!await passa(capa,"Capa"))return;
+    if(!await passa(indice(),"Índice"))return;
+    for(const x of partes)if(!await passa(x.h(),x.t))return;
+    for(let i=2;i<=total;i++){pdf.setPage(i);pdf.setFontSize(8);pdf.setTextColor(120);pdf.text("Mercado À Mão de Semear · Manual de Apoio ao Professor · "+fmtD(today()),12,289);pdf.text(`${i} / ${total}`,198,289,{align:"right"})}
+    await save(`Manual_Mercado_A_Mao_de_Semear_${today()}.pdf`,pdf.output("blob"));
+    closeModal();toast("Manual completo descarregado.");
+  }catch(e){closeModal();toast("Não foi possível gerar o manual. Experimente num computador.",1)}
+  finally{if(aberto)aberto.d.remove()}
 }
 async function makePdf(html,filename,footer){
   if(!downloads)return;
@@ -3132,8 +3204,10 @@ document.addEventListener("click",async e=>{
     case"descarregar-ficha":{const f=byId("manual",id);save(`Ficha_${f.n}_v${f.versao||1}.html`,fichaDoc(f));break}
     case"descarregar-relatorio":save(`Relatorio_${scopeName().replace(/[^\wÀ-ú]+/g,"_")}_${anoLetivo().replace("/","-")}.html`,await inlineAssets(reportDoc()));break;
     case"cartaz":formCartaz();break;
+    case"editar-anexo":if(needDb())formAnexo(byId("recursos",id));break;
+    case"manual-pdf":manualPdf();break;
     case"ler-anexo":verAnexo(byId("recursos",id));break;
-    case"pdf-anexo":{const r=byId("recursos",id);makePdf(`<div class="pdf">\x3cstyle>${PDF_CSS}\x3c/style><div class="hd">${logoImg()}<div><b style="font-family:Grandstander,Arial">Mercado “À Mão de Semear”\x3c/b><small>Manual de Apoio ao Professor · Anexos — Materiais de Apoio\x3c/small>\x3c/div>\x3c/div><h1>${esc(r.titulo)}\x3c/h1>${comQr(mdRender(r.conteudo))}${r.semPecas?"":`<p style="margin-top:14px;font-size:10px;color:#7a6a55"><i>As imagens e as peças para recortar deste anexo estão no Manual de Apoio ao Professor.\x3c/i>\x3c/p>`}\x3c/div>`,`${r.titulo.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,60)}.pdf`,`Mercado À Mão de Semear · ${r.titulo.split(" — ")[0]}`);break}
+    case"pdf-anexo":{const r=byId("recursos",id);makePdf(anexoPrintHtml(r),`${r.titulo.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,60)}.pdf`,`Mercado À Mão de Semear · ${r.titulo.split(" — ")[0]}`);break}
     case"cartaz-pdf":cartazExport("pdf");break;
     case"cartaz-guardar":cartazGuardar();break;
     case"cartaz-add":{const CZ=formCartaz.cur;const {yr}=cartazActs(CZ.M);CZ.items.push({src:"livre",on:true,data:`${yr}-${String(CZ.M.m).padStart(2,"0")}-01`,titulo:"",desc:""});CZ.dirty=true;cartazList();const el=document.getElementById("ci-sel-"+(CZ.items.length-1));el&&el.focus();break}
