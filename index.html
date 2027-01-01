@@ -257,6 +257,7 @@ td.n,th.n{text-align:right}
 .flow i{font-style:normal;color:var(--muted)}
 
 /* evidências */
+.com-achado{display:flex;flex-direction:column;min-width:0}.com-achado .fcard{flex:1}.achado{margin:6px 4px 0;font-size:.9rem;line-height:1.4}.achado mark{background:#ffe08a;color:#2e2418;border-radius:3px;padding:0 2px}
 .mes-ev{font-size:1.15rem;margin:22px 0 10px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .ev{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .ev .media{aspect-ratio:4/3;max-width:100%;background:var(--panel-2);display:grid;place-items:center;color:var(--muted);font-weight:700;font-size:.85rem;overflow:hidden}
@@ -992,7 +993,7 @@ function vCurriculo(){
   const rows=[];
   S.manual.forEach(f=>(f.ae||[]).forEach(r=>(r.itens||[]).forEach(it=>rows.push({ano:r.ano,disc:r.disc,it:String(it).trim(),f}))));
   const discs=[...new Set(rows.map(r=>r.disc))].sort((a,b)=>a.localeCompare(b));
-  let R=rows.filter(r=>(F.ano<1||r.ano===F.ano)&&(!F.disc||r.disc===F.disc)&&(!q||(r.it+" "+r.disc+" "+r.f.titulo).toLowerCase().includes(q)));
+  let R=rows.filter(r=>(F.ano<1||r.ano===F.ano)&&(!F.disc||r.disc===F.disc));if(q)R=pesquisar(R,F.q,r=>r.it+" "+r.disc+" "+r.f.titulo).L;
   const g={};R.forEach(r=>{const k=r.ano+"|"+r.disc;(g[k]=g[k]||{});const key=r.it.toLowerCase();(g[k][key]=g[k][key]||{it:r.it,fs:[]});if(!g[k][key].fs.some(x=>x.n===r.f.n))g[k][key].fs.push(r.f)});
   const keys=Object.keys(g).sort((a,b)=>{const[x1,y1]=a.split("|"),[x2,y2]=b.split("|");return(+x1-+x2)||y1.localeCompare(y2)});
   const nApr=keys.reduce((t,k)=>t+Object.keys(g[k]).length,0);
@@ -1026,10 +1027,9 @@ function vManual(){
     if(!semAno&&!fitsAno(f))return false;
     if(F.mes&&!(f.meses||[]).includes(F.mes))return false;
     if(F.din&&f.dinamizador!==F.din)return false;
-    if(q){const hay=[f.titulo,f.descricao,f.resumo,f.tema,(f.materiais||[]).join(" "),(f.areasPNSE||[]).join(" "),(f.competencias||[]).join(" ")].join(" ").toLowerCase();if(!hay.includes(q))return false}
     return true};
-  const todas=S.manual.slice().sort((a,b)=>a.n-b.n),list=todas.filter(f=>passa(f));
-  const semPre=F.ano===0?todas.filter(f=>!f.pre&&passa(f,true)):[];
+  const todas=S.manual.slice().sort((a,b)=>a.n-b.n),PQ=pesquisar(todas.filter(f=>passa(f)),F.q,textoFicha),tq=termosDe(F.q),list=q?PQ.L.slice().sort((a,b)=>{const t=f=>tq.every(w=>temTermo(sa("Ficha "+f.n+" "+f.titulo),w))?0:1;return t(a)-t(b)||a.n-b.n}):PQ.L;
+  const semPre=F.ano===0?pesquisar(todas.filter(f=>!f.pre&&passa(f,true)),F.q,textoFicha).L:[];
   const mesN=(MONTHS.find(m=>m.k===F.mes)||{}).name;
   const ativos=[F.ano===0?"Pré-escolar":F.ano>0?F.ano+".º ano":"",F.tema,mesN,F.din,q?`“${F.q.trim()}”`:""].filter(Boolean);
   const limpar=ativos.length?` <button type="button" class="linkbtn small" data-act="limpar-manual">Limpar filtros\x3c/button>`:"";
@@ -1038,18 +1038,36 @@ function vManual(){
   ${avisoPorta("Inscreva-se para abrir as fichas")}
   ${mTabs()}
   <div class="filters">
-    <input type="search" id="f-q" placeholder="Pesquisar: compostagem, açúcar, sementeira…" value="${esc(F.q)}" aria-label="Pesquisar fichas">
+    <input type="search" id="f-q" placeholder="Procurar em todo o manual: basta parte da palavra" value="${esc(F.q)}" aria-label="Pesquisar fichas">
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>
     <select id="f-mes" aria-label="Mês"><option value="">Todos os meses\x3c/option>${MONTHS.map(m=>`<option value="${m.k}" ${F.mes===m.k?"selected":""}>${m.name}\x3c/option>`).join("")}\x3c/select>
     <select id="f-din" aria-label="Quem dinamiza"><option value="">Professores e Saúde Escolar\x3c/option><option ${F.din==="Professores"?"selected":""}>Professores\x3c/option><option ${F.din==="Saúde Escolar"?"selected":""}>Saúde Escolar\x3c/option>\x3c/select>
   \x3c/div>
   ${anoChips()}
   ${S.manual.length?`<p class="small muted">${list.length} ${list.length===1?"ficha":"fichas"}${F.ano===0?(list.length===1?" já pensada":" já pensadas")+" para o Pré-escolar":""}${ativos.length?` · ${esc(ativos.join(" + "))}`:""}${limpar}\x3c/p>
-  ${list.length?`<div class="grid g-cards">${list.map(fichaCard).join("")}\x3c/div>`:semPre.length?"":`<div class="empty">O manual tem ${S.manual.length} fichas, mas nenhuma junta estes filtros: ${esc(ativos.join(" + "))}. <button type="button" class="linkbtn" data-act="limpar-manual">Ver todas as fichas\x3c/button>${temAcesso()?"":` <p class="small" style="margin-top:8px">Para abrir as fichas, <button type="button" class="linkbtn small" data-act="inscricao">inscreva a sua escola ou turma\x3c/button>. É gratuito.\x3c/p>`}\x3c/div>`}
+  ${q&&PQ.aprox&&list.length?avisoAprox(F.q):""}${list.length?`<div class="grid g-cards">${list.map(f=>cartaoAchado(f,F.q)).join("")}\x3c/div>`:semPre.length?"":`<div class="empty">O manual tem ${S.manual.length} fichas, mas nenhuma junta estes filtros: ${esc(ativos.join(" + "))}. <button type="button" class="linkbtn" data-act="limpar-manual">Ver todas as fichas\x3c/button>${temAcesso()?"":` <p class="small" style="margin-top:8px">Para abrir as fichas, <button type="button" class="linkbtn small" data-act="inscricao">inscreva a sua escola ou turma\x3c/button>. É gratuito.\x3c/p>`}\x3c/div>`}
   ${semPre.length?`<h3 style="margin:22px 0 4px">Outras fichas que pode adaptar\x3c/h3><p class="small muted" style="margin-bottom:12px">Foram feitas para o 1.º Ciclo e ainda não têm adaptação ao Pré-escolar. Se adaptar alguma, partilhe como fez.\x3c/p><div class="grid g-cards">${semPre.map(fichaCard).join("")}\x3c/div>`:""}`:emptyManual()}`;
 }
 function emptyManual(){return`<div class="empty"><b>O manual ainda não foi carregado.\x3c/b>As fichas aparecem aqui assim que a coordenação carregar o Manual de Apoio ao Professor.\x3c/div>`}
 function anoChips(){return `<div class="chips" role="group" aria-label="Ano de escolaridade">${[-1,0,1,2,3,4].map(a=>`<button class="chip" data-ano="${a}" aria-pressed="${F.ano===a}">${a<0?"Todos":a===0?"Pré-escolar":a+".º ano"}\x3c/button>`).join("")}\x3c/div>`}
+const sa=t=>String(t??"").normalize("NFC").replace(/[\u00c0-\u024f]/g,c=>c.normalize("NFD")[0]).toLowerCase();
+const PAL0=new Set(["de","da","do","das","dos","e","a","o","as","os","em","com","para","no","na","nos","nas","um","uma","ao","por"]);
+function termosDe(q){const w=sa(q).split(/[^a-z0-9]+/).filter(Boolean),u=w.filter(x=>!PAL0.has(x));return u.length?u:w}
+const temTermo=(h,w)=>/^\d+$/.test(w)?new RegExp("(^|[^0-9])"+w+"([^0-9]|$)").test(h):h.includes(w)||(w.length>4&&w.endsWith("s")&&h.includes(w.slice(0,-1)));
+function umErro(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x.length>1&&x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))}
+function pareceTermo(h,w){if(temTermo(h,w))return true;if(w.length<4)return false;return h.split(/[^a-z0-9]+/).some(x=>x[0]===w[0]&&x.length>=w.length-1&&[w.length-1,w.length,w.length+1].some(n=>umErro(w,x.slice(0,n))))}
+function pesquisar(L,q,txt){const t=termosDe(q);if(!t.length)return {L,aprox:false};const H=L.map(x=>[x,sa(txt(x))]);const A=H.filter(([,h])=>t.every(w=>temTermo(h,w))).map(x=>x[0]);if(A.length)return {L:A,aprox:false};return {L:H.filter(([,h])=>t.every(w=>pareceTermo(h,w))).map(x=>x[0]),aprox:true}}
+function camposFicha(f){const d=f.dinamizar||{},j=a=>(a||[]).join(" · ");return [["Título","Ficha "+f.n+" "+f.titulo],["Resumo",f.resumo],["Tema",f.tema],["Descrição",f.descricao],["Antes da atividade",j(d.antes)],["Durante a atividade",j(d.durante)],["Depois da atividade",j(d.depois)],["Materiais",j(f.materiais)],["Perguntas orientadoras",j(f.perguntas)],["Ideias e sugestões de registos",j(f.ideias)],["Aprendizagens Essenciais",(f.ae||[]).map(x=>x.disc+": "+j(x.itens)).join(" · ")],["Competências",j(f.competencias)],["Orientações para a inclusão",(f.inclusao||[]).map(x=>x.perfil+": "+x.texto).join(" · ")],["Autoavaliação",j(f.autoavaliacao)],["Observação do professor",j(f.observacao)],["Áreas do PNSE",j(f.areasPNSE)],["Enquadramento",[f.pnse,f.pnpas].filter(Boolean).join(" · ")],["Material de apoio",f.apoio],["Divulgação",f.divulgacao]].filter(x=>x[1])}
+const textoFicha=f=>camposFicha(f).map(x=>x[1]).join(" · ");
+function achado(f,q){
+  if(!q||!temAcesso())return"";const t=termosDe(q),C=camposFicha(f);if(t.every(w=>temTermo(sa(C[0][1]+" "+(f.resumo||"")),w)))return"";
+  let b=null;C.slice(2).forEach(([n,x])=>{x=String(x).normalize("NFC");const h=sa(x),k=t.filter(w=>temTermo(h,w)).length;if(k&&(!b||k>b.k))b={k,n,x,h}});if(!b)return"";
+  const w=t.find(w=>temTermo(b.h,w)),v=b.h.includes(w)?w:w.slice(0,-1),p=b.h.indexOf(v);let i=p,e=p+v.length;while(i>0&&/[a-z0-9]/.test(b.h[i-1]))i--;while(e<b.h.length&&/[a-z0-9]/.test(b.h[e]))e++;
+  let a=Math.max(0,i-50),z=Math.min(b.x.length,e+60);if(a)a=b.x.indexOf(" ",a)+1||a;if(a>i)a=i;if(z<b.x.length){const u=b.x.lastIndexOf(" ",z);if(u>e)z=u}
+  return `<p class="achado"><b>${esc(b.n)}:\x3c/b> ${a?"…":""}${esc(b.x.slice(a,i))}<mark>${esc(b.x.slice(i,e))}\x3c/mark>${esc(b.x.slice(e,z))}${z<b.x.length?"…":""}\x3c/p>`;
+}
+const cartaoAchado=(f,q)=>{const a=achado(f,q);return a?`<div class="com-achado">${fichaCard(f)}${a}\x3c/div>`:fichaCard(f)};
+const avisoAprox=q=>`<p class="callout" style="margin:10px 0">Não encontrei «${esc(q.trim())}» escrito assim. Estes são os resultados parecidos.\x3c/p>`;
 function fichaCard(f){
   const pend=S.sugestoes.filter(s=>s.ficha===f.n&&(s.estado==="Recebida"||s.estado==="Em análise")).length;
   const imp=implCount(f.n);
@@ -1252,13 +1270,13 @@ function fichasRec(q){
   const generico=["ficha","fichas","manual","atividade","atividades"].includes(q);
   let L=S.manual.slice().sort((a,b)=>a.n-b.n);
   if(F.tema)L=L.filter(f=>f.tema===F.tema);
-  if(q&&!generico)L=L.filter(f=>("ficha "+f.n+" "+[f.titulo,f.tema,f.resumo].join(" ")).toLowerCase().includes(q));
+  if(q&&!generico)L=pesquisar(L,q,textoFicha).L;
   if(!L.length)return"";
   if(generico&&!F.tema)return `<div class="callout green"><p>Procura as fichas de atividade? Estão no <a href="#manual"><b>Manual\x3c/b>\x3c/a>, organizadas por tema: ${[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort().map(t=>esc(t)).join(", ")}. Aqui ficam os anexos e os materiais de apoio.\x3c/p>\x3c/div>`;
   return `<div class="panel" style="padding:12px 16px"><p class="eyebrow">Fichas do manual${F.tema?" · "+esc(F.tema):""}\x3c/p><div class="chips" style="margin-top:6px">${L.slice(0,14).map(f=>`<a class="tag info" href="#ficha-${f.id}">Ficha ${f.n} · ${esc(f.titulo)}\x3c/a>`).join("")}${L.length>14?` <a class="small" href="#manual">e mais ${L.length-14} no manual\x3c/a>`:""}\x3c/div>\x3c/div>`;
 }
 function destaqueAcucar(q){
-  if(F.tema||(F.tipo&&F.tipo!=="Jogo / multimédia")||(q&&!"jogo do açúcar acucar cubos lanches alimentação rótulo".includes(q)))return"";
+  if(F.tema||(F.tipo&&F.tipo!=="Jogo / multimédia")||(q&&!sa("jogo do açúcar cubos lanches alimentação rótulo").includes(sa(q))))return"";
   if(S.recursos.some(r=>/jogo-do-acucar/.test(r.link||"")))return"";
   return `<section class="panel jacu"><img src="${VIDEO_BASE}jogo-do-acucar.jpg" alt="Ecrã inicial do Jogo do Açúcar" loading="lazy"><div><p class="eyebrow">Foi aqui que tudo começou\x3c/p><h3>Jogo do Açúcar\x3c/h3><p>Quantos cubos de açúcar há no que comemos? As crianças estimam e descobrem. Para jogar na sala, com toda a turma, ou em casa, com a família. 1.º ciclo.\x3c/p><div class="actions" style="justify-content:flex-start;margin-top:10px">${temAcesso()?`<a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/"}" target="_blank" rel="noopener" data-uso="recurso:jogo-do-acucar:desc">Abrir jogo ↗\x3c/a><a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/materiais/"}" target="_blank" rel="noopener">Recursos: versão física, digital e manuais ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscrever para abrir\x3c/button>`}\x3c/div>\x3c/div>\x3c/section>`;
 }
@@ -1268,7 +1286,7 @@ function vRecursos(){
   let R=S.recursos.filter(r=>r.estado!=="Proposto"||isAdmin()||r.autor===ME.id);
   if(F.tipo&&TIPOS_REC.includes(F.tipo))R=R.filter(r=>r.tipo===F.tipo);
   if(F.tema)R=R.filter(r=>(r.fichas||[]).some(n=>ficha(n)?.tema===F.tema)||r.tema===F.tema);
-  if(q)R=R.filter(r=>[r.titulo,r.descricao,r.tipo,r.fonte,(r.fichas||[]).map(n=>"ficha "+n+" "+(ficha(n)?.titulo||"")).join(" ")].join(" ").toLowerCase().includes(q));
+  let aproxR=false;if(q){const jogo=JOGOS_DIG.some(n=>n.toLowerCase()===q);if(jogo)R=R.filter(r=>[r.titulo,r.descricao].join(" ").toLowerCase().includes(q));else{const p=pesquisar(R,F.q,r=>[r.titulo,r.descricao,r.tipo,r.fonte,r.conteudo,(r.fichas||[]).map(n=>"ficha "+n+" "+(ficha(n)?.titulo||"")).join(" ")].join(" "));R=p.L;aproxR=p.aprox&&R.length>0}}
   const temas=[...new Set(S.manual.map(f=>f.tema).filter(Boolean))].sort();
   return `<div class="view-head"><div><p class="eyebrow">Anexos e materiais de apoio\x3c/p><h2>Recursos e jogos\x3c/h2><p>Anexos do manual, jogos, apresentações, vídeos e materiais criados pelas escolas. Pesquise por tema, tipo, ficha ou palavra-chave.\x3c/p>\x3c/div>
     <div class="actions"><button class="btn green" data-act="novo-recurso">Partilhar recurso\x3c/button>\x3c/div>\x3c/div>
@@ -1280,6 +1298,7 @@ function vRecursos(){
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
   ${destaqueAcucar(q)}
   ${fichasRec(q)}
+  ${aproxR?avisoAprox(F.q):""}
   ${R.length?`<div class="grid g-3">${R.sort((a,b)=>a.titulo.localeCompare(b.titulo)).map(r=>`<div class="pcard"><div class="top-row"><strong style="font-family:var(--font-display);font-weight:600">${esc(r.titulo)}\x3c/strong><span class="tag ${r.estado==="Proposto"?"wait":"ok"}">${esc(r.estado||"Aprovado")}\x3c/span>\x3c/div>
       <div class="chips"><span class="tag">${esc(r.tipo)}\x3c/span>${(r.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}">Ficha ${n}\x3c/a>`).join("")}\x3c/div>
       ${r.descricao?`<p class="small">${esc(r.descricao)}\x3c/p>`:""}<p class="small muted">${esc(r.fonte||nm(r.autor))}\x3c/p>
@@ -1340,7 +1359,7 @@ function selbarHtml(){const n=SELC.size;return `<div class="sb-l"><b>${n}\x3c/b>
 function selSync(){const b=$("#selbar");if(b)b.innerHTML=selbarHtml();document.querySelectorAll('input[name="selc"]').forEach(x=>x.checked=SELC.has(x.value));document.querySelectorAll('input[name="selorg"]').forEach(x=>{const ks=contactList().filter(c=>c.org===x.dataset.org).map(c=>c.k);x.checked=ks.length>0&&ks.every(k=>SELC.has(k))})}
 function vContactos(){
   if(!isAdmin())return `<div class="empty"><b>Esta página é da coordenação.\x3c/b>\x3c/div>`;
-  const q=F.q.trim().toLowerCase(),hit=t=>!q||t.toLowerCase().includes(q);
+  const q=F.q.trim().toLowerCase(),hit=t=>!q||termosDe(q).every(w=>temTermo(sa(t),w));
   const pend=S.pedidos.filter(p=>p.estado==="Pendente"&&p.contactoEmail);
   const cb=k=>k?`<input type="checkbox" name="selc" value="${esc(k)}" ${SELC.has(k)?"checked":""} aria-label="Selecionar">`:"";
   const row=(k,nome,email,extra,tel)=>`<tr><td class="sel">${cb(k)}\x3c/td><td>${esc(nome||"—")}\x3c/td><td>${email?(k?`<button type="button" class="linkbtn" data-act="email-um" data-k="${esc(k)}" title="Escrever e-mail só para esta pessoa">✉ ${esc(email)}\x3c/button>`:`<a href="mailto:${esc(email)}">${esc(email)}\x3c/a>`):""}${tel?`<br><span class="small">${esc(tel)}\x3c/span>`:""}\x3c/td><td class="small">${extra||""}\x3c/td>\x3c/tr>`;
@@ -1370,7 +1389,7 @@ function vParceiros(){
   if(F.pt)P=P.filter(p=>p.tipo===F.pt);
   const zonas=[...new Set(S.parceiros.filter(p=>!p.inativo||isAdmin()).map(distDe).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   if(F.pd&&zonas.includes(F.pd))P=P.filter(p=>distDe(p)===F.pd||p.alcance==="Em todo o país");
-  const q=F.q.trim().toLowerCase(); if(q)P=P.filter(p=>[p.nome,p.tipo,p.descricao,(p.areas||[]).join(" "),p.freguesia,p.morada,(p.contactos||[]).map(c=>[c.nome,c.contributo].join(" ")).join(" ")].join(" ").toLowerCase().includes(q));
+  const q=F.q.trim().toLowerCase(); if(q)P=pesquisar(P,q,p=>[p.nome,p.tipo,p.descricao,(p.areas||[]).join(" "),p.freguesia,p.morada,(p.contactos||[]).map(c=>[c.nome,c.contributo].join(" ")).join(" ")].join(" ")).L;
   const tipos=[...new Set(S.parceiros.map(p=>p.tipo))].sort();
   const fregs={};S.parceiros.filter(p=>!p.inativo).forEach(p=>{const k=p.freguesia||"Sem freguesia";(fregs[k]=fregs[k]||{});(fregs[k][p.tipo]=fregs[k][p.tipo]||[]).push(p)});
   S.escolas.forEach(e=>{const k=e.freguesia||"Sem freguesia";(fregs[k]=fregs[k]||{});(fregs[k]["Escolas"]=fregs[k]["Escolas"]||[]).push({nome:e.nome})});
