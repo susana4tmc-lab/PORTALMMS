@@ -743,6 +743,7 @@ async function boot(){
     if(!db){dbState="none";clearTimeout(timer);render();return}
     COLS.forEach(c=>db.collection(c).onSnapshot(s=>{
       S[c]=s.docs.map(d=>({id:d.id,...d.data()}));
+      if(c==="manual")S[c].forEach(f=>{if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="app-calendario")r.titulo=(r.titulo||"").replace("Calendário da Horta","Calendário do Mercado – Almanaque da Terra")});
       if(!s.metadata.fromCache){loaded.add(c);if(loaded.size>=3){dbState="ok";clearTimeout(timer)}}
       clearTimeout(nameT);nameT=setTimeout(resolveNames,300);schedule();
