@@ -700,6 +700,15 @@ const MEMBRO=()=>byId("membros",ME.id||"_");
 const papel=()=>ME.isOwner?"admin":(MEMBRO()?.papel||"professor");
 const isAdmin=()=>papel()==="admin";
 const isCoord=()=>isAdmin()||papel()==="coordenador";
+const PARTIDAS=[["Saúde","Escolar"],["simples em Educação","Artística"],["Ficha 2 — Pregões","Tradicionais"],["fornecidas pela Federação","Portuguesa de Jogos"],["O Koala","Sabe"],["O Koala","Aprende"],["O Koala","Dorme"],["O Koala é","Curioso"],["“O Koala é","Curioso”"],["Sessão \"O Nosso","Mulching\""],["(ver","Anexo L)"],["Guia","Prático de Compostagem"],["Prático de Compostagem","Doméstica dos Serviços"],["Doméstica dos Serviços","Municipalizados"],["punhas juntas?","Porquê?"],["a entrada da casa?","Porquê?"]];
+function juntarFrases(f){
+  const lista=L=>{if(!Array.isArray(L))return L;const o=[];L.forEach(t=>{const p=o[o.length-1];
+    if(p&&PARTIDAS.some(([a,b])=>p.endsWith(a)&&t.startsWith(b)))o[o.length-1]=p+" "+t;
+    else{const k=t.indexOf("feita pelos alunos \"Termómetro do desperdício\":");if(k>0)o.push(t.slice(0,k+18),t.slice(k+19));else o.push(t)}});
+    return o.map(t=>t.replace(/\[(https?:[^\]]+)\]\(\1\)/,"$1"))};
+  ["ideias","materiais","perguntas"].forEach(k=>{f[k]=lista(f[k])});
+  if(f.dinamizar)["antes","durante","depois"].forEach(k=>{f.dinamizar[k]=lista(f.dinamizar[k])});
+}
 const QR_HOTEL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABEElEQVR42u2Z0QpDMQhDw/7/nx231WhhcN932sFuW/oUjImqeFu6L9gvtNfzfc5rI9/GR2/rn16oQFMkGrmvWyIeKx52oESf8xaLR2ERTRt4fHRCCTQeA4f1ySCh5o/Sl/OH1RdLbx11yDQyf2yuJHkqmewbJF+GNYsZOki+2J8WVWqz/oDxERqMKWURXV8GZUZ4UPniVDpP0HrOntT4pFeF60uRxJRB5tNwKJRP7zzLxMN1y9SVbBAh6znnzxhCk8pLjI827a7t3Cwj6m2WKtOrGqxb34bdh+D9jzYe7hyC++td0MUQX3j/dMxkqPWt++s6a13FnTcc5oPeX29Dhs4fmvPbnkqh67k7378vfq0v5z8oxO4s5noAAAAASUVORK5CYII=";
 const comQr=h=>h.replace("QRHOTEL",`<span style="display:flex;gap:14px;align-items:center"><img src="${QR_HOTEL}" alt="Código QR do jogo O Hotel dos Insetos" style="width:110px;height:110px;flex:none"><span><b>Jogar online: O Hotel dos Insetos\x3c/b><br>Aponte a câmara do telemóvel ao código QR para abrir o jogo, ou vá a <b>hotel-de-insetos.vercel.app\x3c/b>. Escolhe-se o nível no ecrã inicial; o progresso não fica guardado, por isso cada sessão começa do zero. Ideal para projetar no quadro e para enviar às famílias e a outras escolas.\x3c/span>\x3c/span>`);
 function anexoHotel(t){
@@ -754,7 +763,7 @@ async function boot(){
     if(!db){dbState="none";clearTimeout(timer);render();return}
     COLS.forEach(c=>db.collection(c).onSnapshot(s=>{
       S[c]=s.docs.map(d=>({id:d.id,...d.data()}));
-      if(c==="manual")S[c].forEach(f=>{if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
+      if(c==="manual")S[c].forEach(f=>{juntarFrases(f);if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="anexo-m"){const n=anexoHotel(r.conteudo||"");if(n!==r.conteudo){r.conteudo=n;r.asset="";r.semPecas=true}}});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="app-calendario")r.titulo=(r.titulo||"").replace("Calendário da Horta","Calendário do Mercado – Almanaque da Terra")});
       if(!s.metadata.fromCache){loaded.add(c);if(loaded.size>=3){dbState="ok";clearTimeout(timer)}}
