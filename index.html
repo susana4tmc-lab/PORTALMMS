@@ -702,6 +702,9 @@ const papel=()=>ME.isOwner?"admin":(MEMBRO()?.papel||"professor");
 const isAdmin=()=>papel()==="admin";
 const isCoord=()=>isAdmin()||papel()==="coordenador";
 const PARTIDAS=[["Saúde","Escolar"],["simples em Educação","Artística"],["Ficha 2 — Pregões","Tradicionais"],["fornecidas pela Federação","Portuguesa de Jogos"],["O Koala","Sabe"],["O Koala","Aprende"],["O Koala","Dorme"],["O Koala é","Curioso"],["“O Koala é","Curioso”"],["Sessão \"O Nosso","Mulching\""],["(ver","Anexo L)"],["Guia","Prático de Compostagem"],["Prático de Compostagem","Doméstica dos Serviços"],["Doméstica dos Serviços","Municipalizados"],["punhas juntas?","Porquê?"],["a entrada da casa?","Porquê?"]];
+function emocoesPort(f){const t="Participar numa conversa simples sobre emoções e bem-estar",ae=f.ae||[],m=ae.find(x=>x.ano===1&&x.disc==="Matemática"&&(x.itens||[]).includes(t));if(!m)return;
+  m.itens=m.itens.filter(x=>x!==t);const p=ae.find(x=>x.ano===1&&x.disc==="Português");if(p){if(!p.itens.includes(t))p.itens.push(t)}else ae.push({ano:1,disc:"Português",itens:[t]});
+  f.ae=ae.filter(x=>x!==m||m.itens.length)}
 function juntarFrases(f){
   const lista=L=>{if(!Array.isArray(L))return L;const o=[];L.forEach(t=>{const p=o[o.length-1];
     if(p&&PARTIDAS.some(([a,b])=>p.endsWith(a)&&t.startsWith(b)))o[o.length-1]=p+" "+t;
@@ -764,7 +767,7 @@ async function boot(){
     if(!db){dbState="none";clearTimeout(timer);render();return}
     COLS.forEach(c=>db.collection(c).onSnapshot(s=>{
       S[c]=s.docs.map(d=>({id:d.id,...d.data()}));
-      if(c==="manual")S[c].forEach(f=>{juntarFrases(f);if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
+      if(c==="manual")S[c].forEach(f=>{juntarFrases(f);if(f.n===4)emocoesPort(f);if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="anexo-m"){const n=anexoHotel(r.conteudo||"");if(n!==r.conteudo){r.conteudo=n;r.asset="";r.semPecas=true}}});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="app-calendario")r.titulo=(r.titulo||"").replace("Calendário da Horta","Calendário do Mercado – Almanaque da Terra")});
       if(!s.metadata.fromCache){loaded.add(c);if(loaded.size>=3){dbState="ok";clearTimeout(timer)}}
