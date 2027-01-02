@@ -92,7 +92,7 @@ nav.main .nav-sep{align-self:center;white-space:nowrap;font-size:.7rem;font-weig
 @media(max-width:760px){#igpanel{grid-template-columns:1fr!important}}
 .ci-prod{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ci-prod label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 8px 2px 4px;font-size:.8rem;cursor:pointer;background:var(--bg)}.ci-prod label:has(input:checked){border-color:var(--green);background:var(--green-soft)}.ci-prod img{height:16px;max-width:40px;object-fit:contain}.ci-prod input{accent-color:var(--green)}
 .mtabs{display:inline-flex;gap:4px;background:var(--panel-2);border-radius:12px;padding:4px;margin:0 0 14px}.mtabs button{border:0;background:none;font:inherit;font-weight:700;padding:8px 16px;border-radius:9px;color:var(--muted);cursor:pointer}.mtabs button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.curr-ano{margin:18px 0 8px;font-family:var(--font-display)}.curr h4{margin:0 0 6px}.curr td:first-child{width:55%}.curr-f{display:block;text-decoration:none;color:var(--ink);padding:2px 0}.curr-f b{color:var(--green)}.curr-f:hover b{text-decoration:underline}
+.curr-ano{margin:18px 0 8px;font-family:var(--font-display)}.curr h4{margin:0 0 6px}.curr td:first-child{width:55%}.curr-f{display:block;text-decoration:none;color:var(--ink);padding:2px 0}.curr-f b{color:var(--green)}.curr-f:hover b{text-decoration:underline}.curr-ap{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0 8px}.curr-x{display:inline-flex;align-items:center;min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:.86rem;font-weight:600;text-decoration:none;cursor:pointer;text-align:left}.curr-x:hover{border-color:var(--green)}.curr-x.j{background:#e6f1e0;border-color:#a9cc9b;color:#234f1f}
 #dlbox{position:fixed;right:16px;bottom:16px;z-index:200;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:14px 40px 14px 16px;display:grid;gap:8px}#dlbox .x{position:absolute;top:6px;right:8px}#dlbox p{margin:0}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}.tchips small{font-weight:400;opacity:.75}
 .quem{border-top:1px dashed var(--line);padding-top:8px;display:grid;gap:8px}.quem .pessoa p{margin:2px 0}
@@ -680,7 +680,7 @@ const S={config:{}}; COLS.forEach(c=>S[c]=[]);
 const loaded=new Set();
 let db=null,user=null,assets=null,downloads=null,ME={id:null,isOwner:false,name:"",avatarUrl:""},canWrite=true,dbState="loading";
 const NAMES={};
-const F={q:"",tema:"",ano:-1,mes:"",din:"",esc:"",estado:"",turma:"",turmas:[],disc:"",mview:"fichas",tipo:"",cal:null,sugTab:"sug",rep:"global",repId:"",pt:""};
+const F={q:"",tema:"",ano:-1,mes:"",din:"",esc:"",estado:"",turma:"",turmas:[],disc:"",cmat:"",mview:"fichas",tipo:"",cal:null,sugTab:"sug",rep:"global",repId:"",pt:""};
 try{const s=JSON.parse(localStorage.getItem("mms-filtros2")||"{}");Object.assign(F,s.esc?{esc:s.esc}:{})}catch(e){}
 
  
@@ -996,26 +996,37 @@ function addDays(d,n){const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);r
  
 function implCount(n){return S.atividades.filter(a=>a.ficha===n&&a.estado==="Concluída").length}
 function mTabs(){return `<div class="mtabs" role="tablist"><button role="tab" data-mview="fichas" aria-selected="${F.mview!=="curr"}">Fichas\x3c/button><button role="tab" data-mview="curr" aria-selected="${F.mview==="curr"}">Índice curricular\x3c/button>\x3c/div>`}
+const JOGO_AE={"Jogo do Açúcar": ["6|1|Identificar alimentos com e sem", "6|2|Reconhecer o impacto do excesso", "6|4|Relacionar consumo de açúcar", "20|1|Identificar alimentos", "20|1|Contar os cubos", "20|2|Reconhecer que alguns", "20|2|Comparar quantidades", "20|2|Expressar uma opinião", "20|3|Compreender o conceito", "20|3|Relacionar a Roda", "20|3|Analisar rótulos", "20|3|Estimar um número", "20|4|Relacionar o consumo", "20|4|Calcular o número total"], "A Banca do Mercado": ["2|2|Reconhecer profissões", "2|4|Relacionar tradições locais", "3|1|Contar, comparar", "3|1|Resolver problemas simples", "3|1|Identificar alimentos saudáveis", "3|2|Resolver problemas envolvendo", "3|2|Interpretar situações", "3|2|Identificar profissões", "11|2|Medir e pesar", "13|2|Identificar legumes", "28|2|Usar a balança"], "Vai para o compostor?": ["12|1|Reconhecer que resíduos", "12|2|Identificar comportamentos", "14|3|Compreender o conceito de compostagem", "28|1|Distinguir os restos", "28|1|Separar objetos", "28|2|Identificar restos", "28|3|Compreender o processo", "28|3|Relacionar a compostagem", "28|4|Calcular a proporção"], "O Hotel dos Insetos": ["19|1|Identificar que algumas plantas", "21|1|Identificar diferentes", "21|1|Reconhecer a importância", "21|2|Distinguir insetos", "21|2|Identificar habitats", "21|3|Compreender o papel", "21|3|Relacionar biodiversidade", "21|4|Relacionar biodiversidade", "21|4|Identificar diferentes espécies"], "Dominó da Horta": ["15|1|Identificar plantas comuns", "15|1|Reconhecer que as plantas", "15|1|Fazer correspondências", "15|2|Reconhecer que algumas", "15|2|Explicar oralmente", "15|3|Compreender que as plantas", "15|3|Resolver um problema", "15|4|Explicar, com exemplos"], "Quem se dá com quem": ["9|2|Identificar plantas comuns", "13|2|Identificar legumes", "15|1|Identificar plantas comuns", "15|1|Reconhecer que as plantas", "15|2|Reconhecer que algumas", "15|3|Compreender que as plantas", "15|3|Distinguir plantas", "15|4|Explicar, com exemplos", "15|4|Aplicar o conhecimento"], "Calendário do Mercado – Almanaque da Terra": ["3|4|Compreender sazonalidade", "14|4|Planear e organizar", "27|3|Relacionar os provérbios"]};
+const JOGO_AE_SO=[
+  {ano:3,disc:"Matemática",it:"Resolver problemas com dinheiro: comprar, comparar preços por quilo e poupar",js:["A Banca do Mercado"]},
+  {ano:3,disc:"Matemática",it:"Comparar e medir massas com a balança, em gramas e quilogramas",js:["A Banca do Mercado"]},
+  {ano:4,disc:"Matemática",it:"Comparar e medir massas com a balança, em gramas e quilogramas",js:["A Banca do Mercado"]},
+  {ano:4,disc:"Matemática",it:"Calcular com preços em euros e cêntimos: despesas, receitas e saldo",js:["A Banca do Mercado"]}];
+const jogosDaAE=(n,ano,it)=>JOGOS_DIG.filter(j=>(JOGO_AE[j]||[]).some(k=>{const[a,b,c]=k.split("|");return +a===n&&+b===ano&&sa(it).startsWith(sa(c))}));
+const apoioDaFicha=n=>S.recursos.filter(r=>(r.fichas||[]).includes(n)&&(!r.estado||r.estado==="Aprovado")&&r.tipo!=="Documento científico"&&/^(Todos|1\.º)/.test(r.ciclo||"Todos")&&!jogoDoLink(r.link)).sort((a,b)=>(a.tipo==="Anexo do manual"?0:1)-(b.tipo==="Anexo do manual"?0:1)||String(a.titulo).localeCompare(b.titulo));
+function apoioChip(r){const t=String(r.titulo||""),an=(t.match(/^Anexo [A-Z]+/)||[])[0],nome=an||(t.split(/ [—–] |: /)[0].trim()),ic=an?"📎":r.tipo==="Vídeo"?"🎬":"📄",tt=`title="${esc(t)}" aria-label="${esc(t)}" data-uso="recurso:${r.id}:ver"`;
+  return r.conteudo?`<button class="curr-x" ${tt} data-act="ler-anexo" data-id="${r.id}">${ic} ${esc(nome)}\x3c/button>`:r.link?`<a class="curr-x" ${tt} href="${esc(r.link)}" target="_blank" rel="noopener">${ic} ${esc(nome)} ↗\x3c/a>`:r.asset?`<button class="curr-x" ${tt} data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc(sa(t).replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="${esc(r.mime||"")}">${ic} ${esc(nome)}\x3c/button>`:""}
 function vCurriculo(){
   const q=F.q.trim().toLowerCase();
-  const rows=[];
-  S.manual.forEach(f=>(f.ae||[]).forEach(r=>(r.itens||[]).forEach(it=>rows.push({ano:r.ano,disc:r.disc,it:String(it).trim(),f}))));
+  const rows=[],apoio={};S.manual.forEach(f=>{apoio[f.n]=apoioDaFicha(f.n)});
+  S.manual.forEach(f=>(f.ae||[]).forEach(r=>(r.itens||[]).forEach(it=>rows.push({ano:r.ano,disc:r.disc,it:String(it).trim(),f,js:jogosDaAE(f.n,r.ano,String(it).trim()),ap:apoio[f.n]}))));JOGO_AE_SO.forEach(x=>rows.push({...x,f:null,ap:[]}));
   const discs=[...new Set(rows.map(r=>r.disc))].sort((a,b)=>a.localeCompare(b));
-  let R=rows.filter(r=>(F.ano<1||r.ano===F.ano)&&(!F.disc||r.disc===F.disc));if(q)R=pesquisar(R,F.q,r=>r.it+" "+r.disc+" "+r.f.titulo).L;
-  const g={};R.forEach(r=>{const k=r.ano+"|"+r.disc;(g[k]=g[k]||{});const key=r.it.toLowerCase();(g[k][key]=g[k][key]||{it:r.it,fs:[]});if(!g[k][key].fs.some(x=>x.n===r.f.n))g[k][key].fs.push(r.f)});
+  let R=rows.filter(r=>(F.ano<1||r.ano===F.ano)&&(!F.disc||r.disc===F.disc)&&(!F.cmat||(F.cmat==="jogo"?r.js.length:r.ap.length)));if(q)R=pesquisar(R,F.q,r=>[r.it,r.disc,r.f?"ficha "+r.f.n+" "+r.f.titulo:"",...r.js.map(j=>"jogo "+j),...r.ap.map(x=>x.titulo)].join(" ")).L;
+  const g={};R.forEach(r=>{const k=r.ano+"|"+r.disc;(g[k]=g[k]||{});const key=r.it.toLowerCase();(g[k][key]=g[k][key]||{it:r.it,fs:[],js:[]});const o=g[k][key];if(r.f&&!o.fs.some(x=>x.n===r.f.n))o.fs.push(r.f);r.js.forEach(j=>{if(!o.js.includes(j))o.js.push(j)})});
   const keys=Object.keys(g).sort((a,b)=>{const[x1,y1]=a.split("|"),[x2,y2]=b.split("|");return(+x1-+x2)||y1.localeCompare(y2)});
   const nApr=keys.reduce((t,k)=>t+Object.keys(g[k]).length,0);
   const anoTit=a=>a+".º Ano";
   let last="";
-  return `<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2><p>Procure a partir do currículo: escolha o ano e a disciplina e veja que atividades do mercado e da horta trabalham cada aprendizagem essencial.\x3c/p>\x3c/div>\x3c/div>
+  return `<div class="view-head"><div><p class="eyebrow">Núcleo da plataforma\x3c/p><h2>Manual do Professor\x3c/h2><p>Procure a partir do currículo: escolha o ano e a disciplina e veja que fichas, anexos e jogos trabalham cada aprendizagem essencial.\x3c/p>\x3c/div>\x3c/div>
   ${mTabs()}
   <div class="filters"><input type="search" id="f-q" placeholder="Pesquisar uma aprendizagem: frações, texto informativo, alimentação…" value="${esc(F.q)}" aria-label="Pesquisar aprendizagens">
-    <select id="f-disc" aria-label="Disciplina"><option value="">Todas as disciplinas\x3c/option>${discs.map(d=>`<option ${F.disc===d?"selected":""}>${esc(d)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
+    <select id="f-disc" aria-label="Disciplina"><option value="">Todas as disciplinas\x3c/option>${discs.map(d=>`<option ${F.disc===d?"selected":""}>${esc(d)}\x3c/option>`).join("")}\x3c/select>
+    <select id="f-cmat" aria-label="Tipo de material"><option value="">Fichas, anexos e jogos\x3c/option><option value="jogo" ${F.cmat==="jogo"?"selected":""}>Só com jogo\x3c/option><option value="apoio" ${F.cmat==="apoio"?"selected":""}>Só com anexo ou material\x3c/option>\x3c/select>\x3c/div>
   ${anoChips()}
   ${F.ano===0?`<div class="callout"><p>As aprendizagens essenciais do manual estão definidas para o 1.º Ciclo. Para o Pré-escolar, veja as fichas marcadas "Pré-escolar (com adaptação)" no separador Fichas.\x3c/p>\x3c/div>`:""}
   <p class="small muted">${nApr} ${nApr===1?"aprendizagem":"aprendizagens"}\x3c/p>
   ${keys.length?keys.map(k=>{const[a,d]=k.split("|");const head=a!==last?`<h3 class="curr-ano">${anoTit(a)}\x3c/h3>`:"";last=a;
-    return head+`<section class="panel curr"><h4>${esc(d)}\x3c/h4><div class="tablewrap"><table><thead><tr><th>Aprendizagem essencial\x3c/th><th>Ficha\x3c/th>\x3c/tr>\x3c/thead><tbody>${Object.values(g[k]).sort((x,y)=>x.fs[0].n-y.fs[0].n).map(o=>`<tr><td>${esc(o.it)}\x3c/td><td>${o.fs.sort((x,y)=>x.n-y.n).map(f=>`<a class="curr-f" href="#ficha-${f.id}"><b>Ficha ${f.n}\x3c/b> ${esc(f.titulo)}${f.pagina?` <span class="muted">· p. ${f.pagina}\x3c/span>`:""}\x3c/a>`).join("")}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>\x3c/section>`}).join("")
+    return head+`<section class="panel curr"><h4>${esc(d)}\x3c/h4><div class="tablewrap"><table><thead><tr><th>Aprendizagem essencial\x3c/th><th>Fichas, anexos e jogos\x3c/th>\x3c/tr>\x3c/thead><tbody>${Object.values(g[k]).sort((x,y)=>(x.fs[0]?x.fs[0].n:99)-(y.fs[0]?y.fs[0].n:99)).map(o=>`<tr><td>${esc(o.it)}\x3c/td><td>${o.fs.sort((x,y)=>x.n-y.n).map(f=>`<a class="curr-f" href="#ficha-${f.id}"><b>Ficha ${f.n}\x3c/b> ${esc(f.titulo)}${f.pagina?` <span class="muted">· p. ${f.pagina}\x3c/span>`:""}\x3c/a>${o.fs.length<6&&apoio[f.n].length?`<div class="curr-ap">${apoio[f.n].map(apoioChip).join("")}\x3c/div>`:""}`).join("")}${o.js.length?`<div class="curr-ap">${o.js.map(j=>`<a class="curr-x j" href="${urlJogo(j)}" target="_blank" rel="noopener">${soRecurso(j)?"💻":"🎮"} ${esc(soRecurso(j)?"Calendário do Mercado":j)} ↗\x3c/a>`).join("")}\x3c/div>`:""}\x3c/td>\x3c/tr>`).join("")}\x3c/tbody>\x3c/table>\x3c/div>\x3c/section>`}).join("")
   :`<div class="empty"><b>Nenhuma aprendizagem com estes filtros.\x3c/b>\x3c/div>`}`;
 }
 const temAcesso=()=>isAdmin()||__mms.acesso();
@@ -3361,7 +3372,7 @@ document.addEventListener("change",async e=>{
   const t=e.target;
   if(t.name==="selc"){t.checked?SELC.add(t.value):SELC.delete(t.value);selSync();return}
   if(t.name==="selorg"){contactList().filter(c=>c.org===t.dataset.org).forEach(c=>t.checked?SELC.add(c.k):SELC.delete(c.k));selSync();return}
-  const map={"f-disc":"disc","f-tema":"tema","f-mes":"mes","f-din":"din","f-esc":"esc","f-estado":"estado","f-turma":"turma","f-tipo":"tipo","f-repid":"repId","f-ta":"ta"};
+  const map={"f-disc":"disc","f-cmat":"cmat","f-tema":"tema","f-mes":"mes","f-din":"din","f-esc":"esc","f-estado":"estado","f-turma":"turma","f-tipo":"tipo","f-repid":"repId","f-ta":"ta"};
   if(map[t.id]){F[map[t.id]]=t.value;if(t.id==="f-esc"){F.escTocado=1;F.turma="";F.turmas=[];try{localStorage.setItem("mms-filtros2",JSON.stringify({esc:F.esc}))}catch(x){}}render();return}
   if(t.id==="i-conheceu"){const q=$("#i-conheceuQual"),dica=QUAL_CONHECEU[t.value];if(q){q.hidden=!dica;q.placeholder=dica||"";q.setAttribute("aria-label",dica||"Qual?");if(!dica)q.value=""}return}
   if(t.id==="i-tipo"&&$("#sug-ajuda")){$("#sug-ajuda").textContent=SUG_AJUDA[t.value]||"";return}
