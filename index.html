@@ -770,6 +770,7 @@ async function boot(){
       S[c]=s.docs.map(d=>({id:d.id,...d.data()}));
       if(c==="manual")S[c].forEach(f=>{juntarFrases(f);if(f.n===4)emocoesPort(f);if(f.apoio)f.apoio=f.apoio.replace(/Dominó da Hort$/,"Dominó da Horta").replace(/Recolha Comentad$/,"Recolha Comentada").replace(/na Escol$/,"na Escola");if(f.n===21)(f.ae||[]).forEach(x=>{x.itens=(x.itens||[]).map(t=>t.replace("(abelhas solitárias, joaninhas, minhocas)","(abelhas solitárias, joaninhas, crisopas)"))})});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="anexo-m"){const n=anexoHotel(r.conteudo||"");if(n!==r.conteudo){r.conteudo=n;r.asset="";r.semPecas=true}}});
+      if(c==="recursos")S[c]=S[c].filter(r=>r.id!=="app-portal-recursos");
       if(c==="recursos"&&!S[c].some(r=>/banca-do-mercado/.test(r.link||"")||r.id==="app-banca"))S[c].push({id:"app-banca",titulo:"A Banca do Mercado (jogo online)",tipo:"Jogo / multimédia",ciclo:"1.º Ciclo",estado:"Aprovado",fichas:[2,3],origem:"Manual",fonte:"Mercado À Mão de Semear",descricao:"Atender clientes, reconhecer os alimentos, pagar, dar o troco, poupar e pesar. Com os pregões do Anexo K. Do 1.º ao 4.º ano.",link:"https:"+"/\/portalmms.vercel.app/banca-do-mercado/"});
       if(c==="recursos")S[c].forEach(r=>{if(r.id==="app-calendario")r.titulo=(r.titulo||"").replace("Calendário da Horta","Calendário do Mercado – Almanaque da Terra")});
       if(!s.metadata.fromCache){loaded.add(c);if(loaded.size>=3){dbState="ok";clearTimeout(timer)}}
