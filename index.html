@@ -813,7 +813,7 @@ function indicadores(filter){
   A.forEach(a=>(a.turmas||[]).forEach(t=>{if(tIds.has(t)){reachP.add(t);if(a.estado==="Concluída")reachR.add(t)}}));
   const totAl=sum(T,t=>t.alunos);
   const escolas=filter&&filter.esc?[filter.esc]:[...new Set(T.map(t=>t.escola).concat(A.map(a=>a.escola)))].filter(Boolean);
-  const pn=PNSE.map(area=>{const xs=A.filter(a=>{const f=ficha(a.ficha);return f&&(f.areasPNSE||[]).includes(area)});const d=xs.filter(a=>a.estado==="Concluída");return{area,prev:xs.length,real:d.length,alP:sum(xs,x=>alunosDe(x,filter)),alR:sum(d,x=>alunosDe(x,filter))}});
+  const pn=PNSE.map(area=>{const xs=A.filter(a=>{return areasDe(a).includes(area)});const d=xs.filter(a=>a.estado==="Concluída");return{area,prev:xs.length,real:d.length,alP:sum(xs,x=>alunosDe(x,filter)),alR:sum(d,x=>alunosDe(x,filter))}});
   const evid=EV().filter(e=>(e.anoLetivo||anoDe(e.criado)||anoLetivo())===anoLetivo()&&noAmbito(e.escola,filter));
   const doAno=x=>!x.criado||anoDe(x.criado)===anoLetivo();
   const sug=S.sugestoes.filter(s=>doAno(s)&&noAmbito(s.escola,filter));
@@ -983,7 +983,7 @@ function rowAct(a){
   const f=ficha(a.ficha);
   const st=a.estado==="Concluída"?"ok":(a.estado==="Adiada"||a.estado==="Cancelada")?"no":a.estado==="Em preparação"?"wait":"info";
   return `<div class="row"><div class="date">${a.data?+a.data.slice(8,10):"—"}<small>${a.data?MES_AB[+a.data.slice(5,7)-1]:"a agendar"}\x3c/small>\x3c/div>
-    <div><h4>${esc(a.titulo||(f&&f.titulo)||"Atividade")}\x3c/h4><div class="meta">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a>`:"<span>Evento sem ficha\x3c/span>"}<span>${esc(escNome(a.escola))}${escolasDe(a).length>1?` <b>+ ${esc(escolasDe(a).slice(1).map(escNome).join(", "))}\x3c/b>`:""}\x3c/span>${a.professor?`<span>${esc(a.professor)}\x3c/span>`:""}${(a.turmas||[]).length?`<span>${esc(turmasTxt(a))}\x3c/span>`:""}${alunosDe(a)?`<span class="num">${alunosDe(a)} alunos\x3c/span>`:""}${(a.adiamentos||[]).length&&a.estado!=="Cancelada"?`<span>adiada (antes: ${esc((a.adiamentos||[]).map(x=>x.de?fmtShort(x.de):"sem data").join(", "))})\x3c/span>`:""}${a.estado==="Cancelada"&&a.motivoCancelamento?`<span>cancelada: ${esc(a.motivoCancelamento)}\x3c/span>`:""}${(a.local||[]).includes("Mercado")&&a.data&&a.estado!=="Concluída"&&a.estado!=="Cancelada"?`<span>divulgar na semana de ${fmtShort(addDays(a.data,-7))}\x3c/span>`:""}\x3c/div>\x3c/div>
+    <div><h4>${esc(a.titulo||(f&&f.titulo)||"Atividade")}\x3c/h4><div class="meta">${f?`<a href="#ficha-${f.id}">Ficha ${f.n}\x3c/a>`:a.jogo?"":"<span>Evento sem ficha\x3c/span>"}${a.jogo?`<span>Jogo digital${f?": "+esc(a.jogo):""}\x3c/span>`:""}<span>${esc(escNome(a.escola))}${escolasDe(a).length>1?` <b>+ ${esc(escolasDe(a).slice(1).map(escNome).join(", "))}\x3c/b>`:""}\x3c/span>${a.professor?`<span>${esc(a.professor)}\x3c/span>`:""}${(a.turmas||[]).length?`<span>${esc(turmasTxt(a))}\x3c/span>`:""}${alunosDe(a)?`<span class="num">${alunosDe(a)} alunos\x3c/span>`:""}${(a.adiamentos||[]).length&&a.estado!=="Cancelada"?`<span>adiada (antes: ${esc((a.adiamentos||[]).map(x=>x.de?fmtShort(x.de):"sem data").join(", "))})\x3c/span>`:""}${a.estado==="Cancelada"&&a.motivoCancelamento?`<span>cancelada: ${esc(a.motivoCancelamento)}\x3c/span>`:""}${(a.local||[]).includes("Mercado")&&a.data&&a.estado!=="Concluída"&&a.estado!=="Cancelada"?`<span>divulgar na semana de ${fmtShort(addDays(a.data,-7))}\x3c/span>`:""}\x3c/div>\x3c/div>
     <div style="display:flex;flex-direction:column;gap:4px;align-items:end"><span class="tag ${st}">${esc(a.estado||"Planeada")}\x3c/span>${a.estado!=="Concluída"&&a.estado!=="Cancelada"&&a.id?`<button class="btn sm green" data-act="realizada" data-id="${a.id}">Marcar como realizada\x3c/button>`:""}${a.estado==="Cancelada"&&a.id?`<button class="btn sm ghost" data-act="reativar-atividade" data-id="${a.id}">Voltar a planear\x3c/button>`:""}<button class="linkbtn small" data-act="editar-atividade" data-id="${a.id}">${a.estado==="Concluída"?"Ver registo":"Registo completo"}\x3c/button>${a.estado!=="Concluída"&&a.estado!=="Cancelada"&&a.id?`<button class="linkbtn small" data-act="adiar-cancelar" data-id="${a.id}">Adiar ou cancelar\x3c/button>`:""}\x3c/div>\x3c/div>`;
 }
 function addDays(d,n){const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)}
@@ -1284,6 +1284,10 @@ function destaqueAcucar(q){
   return `<section class="panel jacu"><img src="${VIDEO_BASE}jogo-do-acucar.jpg" alt="Ecrã inicial do Jogo do Açúcar" loading="lazy"><div><p class="eyebrow">Foi aqui que tudo começou\x3c/p><h3>Jogo do Açúcar\x3c/h3><p>Quantos cubos de açúcar há no que comemos? As crianças estimam e descobrem. Para jogar na sala, com toda a turma, ou em casa, com a família. 1.º ciclo.\x3c/p><div class="actions" style="justify-content:flex-start;margin-top:10px">${temAcesso()?`<a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/"}" target="_blank" rel="noopener" data-uso="recurso:jogo-do-acucar:desc">Abrir jogo ↗\x3c/a><a class="btn green" href="${"https:"+"/\/portalmms.vercel.app/jogo-do-acucar/materiais/"}" target="_blank" rel="noopener">Recursos: versão física, digital e manuais ↗\x3c/a>`:`<button class="btn green" data-act="inscricao">Inscrever para abrir\x3c/button>`}\x3c/div>\x3c/div>\x3c/section>`;
 }
 const JOGOS_DIG=["Jogo do Açúcar","Vai para o compostor?","O Hotel dos Insetos","Dominó da Horta","Quem se dá com quem","Calendário do Mercado – Almanaque da Terra"];
+const JOGO_INFO={"Jogo do Açúcar":{u:"jogo-do-acucar",area:"Alimenta"},"Vai para o compostor?":{u:"vai-para-o-compostor",ficha:28},"O Hotel dos Insetos":{u:"hotel-de-insetos",ficha:21},"Dominó da Horta":{u:"domino-da-horta",ficha:15},"Quem se dá com quem":{u:"quem-se-da-com-quem",ficha:15},"Calendário do Mercado – Almanaque da Terra":{u:"calendario-da-horta"}};
+const jogoDoLink=l=>JOGOS_DIG.find(n=>JOGO_INFO[n]&&String(l||"").includes(JOGO_INFO[n].u))||"";
+function areasDe(a){const f=ficha(a.ficha);if(f)return f.areasPNSE||[];const j=JOGO_INFO[a.jogo];if(!j)return[];if(j.ficha)return(ficha(j.ficha)||{}).areasPNSE||[];return j.area?PNSE.filter(x=>x.startsWith(j.area)):[]}
+const botoesJogo=j=>`<button class="btn sm green" data-act="nova-atividade" data-jogo="${esc(j)}">Marcar ou registar na aula\x3c/button><button class="btn sm ghost" data-act="nova-sugestao" data-jogo="${esc(j)}">Dar uma sugestão\x3c/button>`;
 function vRecursos(){
   const q=F.q.trim().toLowerCase();
   let R=S.recursos.filter(r=>r.estado!=="Proposto"||isAdmin()||r.autor===ME.id);
@@ -1295,7 +1299,8 @@ function vRecursos(){
     <div class="actions"><button class="btn green" data-act="novo-recurso">Partilhar recurso\x3c/button>\x3c/div>\x3c/div>
   ${avisoPorta("Inscreva-se para abrir os recursos")}
   <section class="panel" style="margin-bottom:16px"><h3>Jogos digitais para a escola e para a família\x3c/h3><p class="small muted" style="margin:4px 0 10px">Para jogar na sala, com a turma, ou em casa, com a família. No computador, no tablet ou no telemóvel, sem instalar nada. Escolha um para o ver.\x3c/p>
-    <div class="chips">${JOGOS_DIG.map(n=>`<button type="button" class="chip" data-act="ver-jogo" data-jogo="${esc(n)}" aria-pressed="${q===n.toLowerCase()}">${esc(n)}\x3c/button>`).join("")}${JOGOS_DIG.some(n=>n.toLowerCase()===q)?`<button type="button" class="linkbtn small" data-act="ver-jogo" data-jogo="">Ver todos os recursos\x3c/button>`:""}\x3c/div>\x3c/section>
+    <div class="chips">${JOGOS_DIG.map(n=>`<button type="button" class="chip" data-act="ver-jogo" data-jogo="${esc(n)}" aria-pressed="${q===n.toLowerCase()}">${esc(n)}\x3c/button>`).join("")}${JOGOS_DIG.some(n=>n.toLowerCase()===q)?`<button type="button" class="linkbtn small" data-act="ver-jogo" data-jogo="">Ver todos os recursos\x3c/button>`:""}\x3c/div>
+    <div class="callout green" style="margin-top:12px"><p><b>Jogou com a turma? Conta como atividade.\x3c/b> Marque a data, registe como correu e diga o que mudava no jogo. Entra nos indicadores e no relatório da sua escola.\x3c/p><div class="actions" style="justify-content:flex-start;margin-top:8px">${botoesJogo(JOGOS_DIG.find(n=>n.toLowerCase()===q)||"")}\x3c/div>\x3c/div>\x3c/section>
   <div class="filters"><input type="search" id="f-q" placeholder="Pesquisar recursos…" value="${esc(F.q)}" aria-label="Pesquisar recursos">
     <select id="f-tipo" aria-label="Tipo"><option value="">Todos os tipos\x3c/option>${TIPOS_REC.filter(t=>S.recursos.some(r=>r.tipo===t&&!(t==="Ficha"&&r.origem==="Manual"))).map(t=>`<option ${F.tipo===t?"selected":""}>${t}\x3c/option>`).join("")}\x3c/select>
     <select id="f-tema" aria-label="Tema"><option value="">Todos os temas\x3c/option>${temas.map(t=>`<option ${F.tema===t?"selected":""}>${esc(t)}\x3c/option>`).join("")}\x3c/select>\x3c/div>
@@ -1305,7 +1310,7 @@ function vRecursos(){
   ${R.length?`<div class="grid g-3">${R.sort((a,b)=>a.titulo.localeCompare(b.titulo)).map(r=>`<div class="pcard"><div class="top-row"><strong style="font-family:var(--font-display);font-weight:600">${esc(r.titulo)}\x3c/strong><span class="tag ${r.estado==="Proposto"?"wait":"ok"}">${esc(r.estado||"Aprovado")}\x3c/span>\x3c/div>
       <div class="chips"><span class="tag">${esc(r.tipo)}\x3c/span>${(r.fichas||[]).map(n=>`<a class="tag info" href="#ficha-${fid(n)}">Ficha ${n}\x3c/a>`).join("")}\x3c/div>
       ${r.descricao?`<p class="small">${esc(r.descricao)}\x3c/p>`:""}<p class="small muted">${esc(r.fonte||nm(r.autor))}\x3c/p>
-      <div class="actions">${!temAcesso()?`<button class="btn sm" data-act="inscricao">Inscrever para abrir\x3c/button>\x3c/div>\x3c/div>`:`${r.conteudo?`<button class="btn sm" data-act="ler-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:ver">Ler o anexo\x3c/button>`:""}${r.link?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" data-uso="recurso:${r.id}:desc">${/youtu/.test(r.link)?"Ver vídeo":/vercel\.app/.test(r.link)?"Abrir jogo":"Abrir"} ↗\x3c/a>`:""}${r.asset?`<button class="btn sm ghost" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="${esc(r.mime||"")}">${r.tipo==="Anexo do manual"?"Páginas do manual (PDF)":r.mime==="application/pdf"?"Descarregar PDF":"Descarregar ficheiro"}\x3c/button>`:""}${!r.conteudo&&!r.link&&!r.asset&&r.origem==="Manual"?`<span class="small muted">Nos anexos do manual\x3c/span>`:""}${isAdmin()&&r.estado==="Proposto"?`<button class="btn sm green" data-act="aprovar-rec" data-id="${r.id}">Aprovar\x3c/button>`:""}\x3c/div>\x3c/div>`}`).join("")}\x3c/div>`
+      <div class="actions">${!temAcesso()?`<button class="btn sm" data-act="inscricao">Inscrever para abrir\x3c/button>\x3c/div>\x3c/div>`:`${r.conteudo?`<button class="btn sm" data-act="ler-anexo" data-id="${r.id}" data-uso="recurso:${r.id}:ver">Ler o anexo\x3c/button>`:""}${r.link?`<a class="btn sm ghost" href="${esc(r.link)}" target="_blank" rel="noopener" data-uso="recurso:${r.id}:desc">${/youtu/.test(r.link)?"Ver vídeo":/vercel\.app/.test(r.link)?"Abrir jogo":"Abrir"} ↗\x3c/a>`:""}${r.asset?`<button class="btn sm ghost" data-uso="recurso:${r.id}:desc" data-act="abrir-asset" data-asset="${esc(r.asset)}" data-nome="${esc((r.titulo).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-z0-9]+/g,"_").slice(0,70))}" data-mime="${esc(r.mime||"")}">${r.tipo==="Anexo do manual"?"Páginas do manual (PDF)":r.mime==="application/pdf"?"Descarregar PDF":"Descarregar ficheiro"}\x3c/button>`:""}${jogoDoLink(r.link)?`<button class="btn sm ghost" data-act="nova-atividade" data-jogo="${esc(jogoDoLink(r.link))}">Registar na aula\x3c/button>`:""}${!r.conteudo&&!r.link&&!r.asset&&r.origem==="Manual"?`<span class="small muted">Nos anexos do manual\x3c/span>`:""}${isAdmin()&&r.estado==="Proposto"?`<button class="btn sm green" data-act="aprovar-rec" data-id="${r.id}">Aprovar\x3c/button>`:""}\x3c/div>\x3c/div>`}`).join("")}\x3c/div>`
   :`<div class="empty"><b>Nenhum recurso encontrado.\x3c/b>Experimente outra palavra ou partilhe o primeiro recurso deste tipo.\x3c/div>`}`;
 }
 
@@ -1338,7 +1343,7 @@ function vMelhoria(){
 }
 function sugCard(s){
   const f=ficha(s.ficha);
-  return `<div class="card"><div class="meta"><span class="tag">${esc(s.tipo)}\x3c/span>${f?`<a class="tag info" href="#ficha-${f.id}">Ficha ${f.n}\x3c/a>`:""}\x3c/div><p>${esc(s.texto)}\x3c/p>
+  return `<div class="card"><div class="meta"><span class="tag">${esc(s.tipo)}\x3c/span>${f?`<a class="tag info" href="#ficha-${f.id}">Ficha ${f.n}\x3c/a>`:""}${s.jogo?`<span class="tag info">Jogo: ${esc(s.jogo)}\x3c/span>`:""}\x3c/div><p>${esc(s.texto)}\x3c/p>
     <div class="meta"><span>${esc(s.autorNome||nm(s.autor))}\x3c/span><span>${esc(escNome(s.escola))}\x3c/span><span>${fmtShort(s.criado)}\x3c/span>\x3c/div>${s.asset?`<button class="linkbtn small" data-act="abrir-asset" data-asset="${esc(s.asset)}" data-nome="Anexo_sugestao" data-mime="${esc(s.mime||"")}">Descarregar anexo\x3c/button>`:s.link?`<a class="small" href="${esc(s.link)}" target="_blank" rel="noopener">Ver anexo ↗\x3c/a>`:""}
     ${s.resposta?`<p class="small quote">${esc(s.resposta)}\x3c/p>`:""}${s.versao?`<span class="small muted">Integrada na versão ${s.versao}\x3c/span>`:""}
     ${isAdmin()&&s.estado!=="Integrada"?`<div class="actions"><button class="btn sm ghost" data-act="analisar-sug" data-id="${s.id}">Analisar\x3c/button>\x3c/div>`:""}\x3c/div>`;
@@ -1910,12 +1915,13 @@ const lines=v=>String(v||"").split("\n").map(x=>x.trim()).filter(Boolean);
 function needDb(aberto){if(!db||!ME.id){toast("O portal ainda está a carregar. Tente outra vez daqui a pouco.",1);return false}if(!aberto&&!ME.isOwner&&!__mms.LS.get("mms-codigo")){if(__mms.acesso()){toast("Para registar, escreva o código da sua escola.",1);formPerfil()}else{toast("Para registar, inscreva primeiro a sua escola ou turma.",1);formInscricao()}return false}if(!canWrite){toast("Tem acesso só de leitura. Peça à coordenação acesso de edição.",1);return false}return true}
 const myEsc=()=>(!ME.isOwner&&__mms.escolaId())||MEMBRO()?.escola||F.esc||(S.escolas[0]||{}).id||"";
 
-function formAtividade(a,preFicha){
-  a=a||{ficha:preFicha?+preFicha:"",escola:myEsc(),estado:"Planeada",data:today(),turmas:[],local:[],dinamizacao:[],parceiros:[]};
+function formAtividade(a,preFicha,preJogo){
+  a=a||{ficha:preFicha?+preFicha:"",jogo:preJogo||"",escola:myEsc(),estado:"Planeada",data:today(),turmas:[],local:preJogo?LOCAIS.filter(x=>/^sala/i.test(x)):[],dinamizacao:[],parceiros:[]};
   const T=S.turmas.slice().sort((x,y)=>x.nome.localeCompare(y.nome));
   openModal(a.id?"Atividade e registo de execução":"Nova atividade",`
-   ${fld("Ficha do manual",sel("ficha",fichaOpts(),a.ficha,"Evento sem ficha (ex.: abertura do mercado)"),true)}
-   ${fld("Título",inp("titulo",a.titulo,"text",'placeholder="Preenchido com o nome da ficha se ficar vazio"'),true)}
+   ${fld("Ficha do manual",sel("ficha",fichaOpts(),a.ficha,"Sem ficha (ex.: jogo digital, abertura do mercado)"),true)}
+   ${fld("Jogo digital usado",sel("jogo",JOGOS_DIG,a.jogo||"","Nenhum"),true,"Jogar na aula também conta como atividade. Pode ser só o jogo, ou o jogo com uma ficha.")}
+   ${fld("Título",inp("titulo",a.titulo,"text",'placeholder="Preenchido com o nome da ficha ou do jogo se ficar vazio"'),true)}
    ${fld("Professor(a) responsável",inp("professor",a.professor??(a.id?"":ME.name),"text",'placeholder="Nome do professor ou professora"'),true)}
    ${fld("Data",inp("data",a.data,"date"),false,"Deixe vazio se ainda está por agendar")}
    ${fld("Escola",sel("escola",S.escolas.map(e=>[e.id,e.nome]),a.escola))}
@@ -1934,9 +1940,9 @@ function formAtividade(a,preFicha){
    ${a.id&&(isCoord()||a.autor===ME.id)?`<div class="full"><button type="button" class="linkbtn small" style="color:var(--bad)" data-act="apagar-atividade" data-id="${a.id}">Apagar esta atividade\x3c/button>\x3c/div>`:""}`,
   async fd=>{
     if(!needDb())return false;
-    const fn=fd.get("ficha")?+fd.get("ficha"):null, f=ficha(fn);
-    const d={titulo:(fd.get("titulo")||"").trim()||(f?f.titulo:""),professor:(fd.get("professor")||"").trim(),ficha:fn,data:fd.get("data")||"",escola:fd.get("escola"),turmas:fd.getAll("turmas"),local:fd.getAll("local"),dinamizacao:fd.getAll("dinamizacao"),parceiros:fd.getAll("parceiros"),estado:fd.get("estado"),divulgar:!!fd.get("divulgar"),grau:fd.get("grau")||"",notas:fd.get("notas")||"",dificuldades:fd.get("dificuldades")||"",anoLetivo:a.anoLetivo||anoLetivo(),atualizado:now()};
-    if(!d.titulo)fail("Escolha uma ficha ou escreva um título.");
+    const fn=fd.get("ficha")?+fd.get("ficha"):null, f=ficha(fn), jg=fd.get("jogo")||"";
+    const d={titulo:(fd.get("titulo")||"").trim()||(f?f.titulo:jg?"Jogo: "+jg:""),jogo:jg,professor:(fd.get("professor")||"").trim(),ficha:fn,data:fd.get("data")||"",escola:fd.get("escola"),turmas:fd.getAll("turmas"),local:fd.getAll("local"),dinamizacao:fd.getAll("dinamizacao"),parceiros:fd.getAll("parceiros"),estado:fd.get("estado"),divulgar:!!fd.get("divulgar"),grau:fd.get("grau")||"",notas:fd.get("notas")||"",dificuldades:fd.get("dificuldades")||"",anoLetivo:a.anoLetivo||anoLetivo(),atualizado:now()};
+    if(!d.titulo)fail("Escolha uma ficha ou um jogo, ou escreva um título.");
     if(d.estado==="Concluída"&&!d.professor)fail("Indique o nome do professor ou professora que realizou a atividade.");
     const al=fd.get("alunos");d.alunos=al===""?null:+al; const fam=fd.get("familias");d.familias=fam===""?null:+fam;
     if(d.estado==="Concluída"&&!d.grau)d.grau="Totalmente";
@@ -1961,14 +1967,14 @@ function turmasChecks0(escId,vals){
   return Object.keys(groups).sort((a,b)=>ord(a)-ord(b)).map(k=>{const [c,n]=k.split("|");const xs=groups[k].sort((a,b)=>a.nome.localeCompare(b.nome));
     return`<p class="eyebrow" style="margin:6px 0 4px">${esc(c)}${n&&n!==c?" · "+esc(n):""}\x3c/p><div class="checks">${xs.map(t=>`<label><input type="checkbox" name="turmas" value="${esc(t.id)}" ${(vals||[]).includes(t.id)?"checked":""}>${esc(t.nome)} (${t.alunos})\x3c/label>`).join("")}\x3c/div>`}).join("");
 }
-const SUG_AJUDA={"Melhoria":"Algo na ficha que pode ficar melhor: um passo, uma pergunta, uma ideia de registo.","Dificuldade":"O que correu mal ou foi difícil quando aplicou a ficha (tempo, materiais, espaço, clima).","Adaptação":"Como adaptou a atividade à sua turma ou a alunos com necessidades específicas.","Alteração":"Uma mudança concreta que propõe ao texto da ficha.","Necessidade":"Algo que faz falta: um material, um recurso, um parceiro, formação.","Dica do professor":"Um truque que resultou e que outros professores devem saber. As dicas aprovadas aparecem na ficha."};
-function formSugestao(preFicha,preTipo){
+const SUG_AJUDA={"Melhoria":"Algo na ficha ou no jogo que pode ficar melhor: um passo, uma pergunta, uma ideia de registo.","Dificuldade":"O que correu mal ou foi difícil quando aplicou a ficha ou o jogo (tempo, materiais, espaço, clima).","Adaptação":"Como adaptou a atividade à sua turma ou a alunos com necessidades específicas.","Alteração":"Uma mudança concreta que propõe ao texto da ficha ou ao jogo.","Necessidade":"Algo que faz falta: um material, um recurso, um parceiro, formação.","Dica do professor":"Um truque que resultou e que outros professores devem saber. As dicas aprovadas aparecem na ficha."};
+function formSugestao(preFicha,preTipo,preJogo){
   const t0=preTipo||"Melhoria";
-  openModal("Sugestão para melhorar o manual",`
+  openModal("Sugestão para melhorar o manual ou um jogo",`
    ${fld("O seu nome",inp("autorNome",ME.name||""),false)}
    ${fld("Escola",sel("escola",S.escolas.map(e=>[e.id,e.nome]),myEsc()))}
    ${fld("Que tipo de sugestão é?",sel("tipo",TIPOS_SUG,t0),false)}
-   ${fld("Sobre que ficha?",sel("ficha",fichaOpts(),preFicha||"","Geral (não é sobre uma ficha)"))}
+   ${fld("Sobre que ficha ou jogo?",sel("ficha",[...JOGOS_DIG.map(j=>["j:"+j,"Jogo — "+j]),...fichaOpts()],preJogo?"j:"+preJogo:preFicha||"","Geral (não é sobre uma ficha nem um jogo)"))}
    <p class="full small" id="sug-ajuda" style="background:var(--green-soft);border-radius:10px;padding:8px 12px;margin:0">${esc(SUG_AJUDA[t0])}\x3c/p>
    ${fld("A sua sugestão",ta("texto","","Ex.: Na sementeira em alvéolos, usar rolos de papel higiénico funcionou melhor que copos de plástico."),true,"Não escreva nomes de alunos.")}
    ${assets?fld("Anexo (opcional)",`<input id="i-file" name="file" type="file" accept="image\x2f*,application/pdf,video/mp4">`,true,"Uma fotografia, um PDF ou uma ficha adaptada que ajude a perceber a sugestão."):""}
@@ -1976,14 +1982,15 @@ function formSugestao(preFicha,preTipo){
    <p class="full small muted" style="margin:0">Para propor uma atividade nova, que ainda não existe no manual, use <button type="button" class="linkbtn" data-act="nova-proposta" data-close>Propor nova atividade\x3c/button>.\x3c/p>`,
   async fd=>{if(!needDb())return false;const t=(fd.get("texto")||"").trim();const nome=(fd.get("autorNome")||"").trim();
     if(!nome)fail("Escreva o seu nome.");if(t.length<8)fail("Escreva a sugestão com um pouco mais de detalhe.");
-    const d={tipo:fd.get("tipo"),ficha:fd.get("ficha")?+fd.get("ficha"):null,texto:t,autorNome:nome,escola:fd.get("escola"),estado:"Recebida",autor:ME.id,criado:now(),link:(fd.get("link")||"").trim()};
+    const alvo=fd.get("ficha")||"",jg=alvo.startsWith("j:")?alvo.slice(2):"";
+    const d={tipo:fd.get("tipo"),ficha:alvo&&!jg?+alvo:null,...(jg?{jogo:jg}:{}),texto:t,autorNome:nome,escola:fd.get("escola"),estado:"Recebida",autor:ME.id,criado:now(),link:(fd.get("link")||"").trim()};
     const file=fd.get("file");if(file&&file.size){try{const r=await assets.upload(file,{colecao:"sugestoes"});d.asset=r.id;d.mime=r.contentType}catch(e){fail("Não foi possível enviar o anexo. Use um link ou um ficheiro PDF ou imagem.")}}
     await add("sugestoes",d);toast("Sugestão enviada à coordenação.")},
-  "A coordenação analisa cada contributo. Se for integrado, a ficha passa a uma nova versão e fica registado quem contribuiu.");
+  "A coordenação analisa cada contributo. Se for integrado, a ficha ou o jogo é melhorado e fica registado quem contribuiu.");
 }
 function formAnalisarSug(s){
   openModal("Analisar sugestão",`<div class="full quote">${esc(s.texto)}\x3c/div>
-   ${fld("Estado",sel("estado",EST_SUG.filter(x=>x!=="Integrada"),s.estado))}
+   ${fld("Estado",sel("estado",EST_SUG.filter(x=>x!=="Integrada"||s.jogo),s.estado))}
    ${fld("Resposta ao professor",ta("resposta",s.resposta,"Explique a decisão ou o próximo passo"),true)}
    ${s.ficha&&isAdmin()?`<div class="full callout green"><p>Para integrar no manual, use <b>Atualizar ficha\x3c/b> na ficha ${s.ficha}: a sugestão fica ligada à nova versão.\x3c/p><a class="btn sm" href="#ficha-${fid(s.ficha)}" data-close>Ir para a ficha ${s.ficha}\x3c/a>\x3c/div>`:""}`,
   async fd=>{if(!needDb())return false;await put("sugestoes/"+s.id,{estado:fd.get("estado"),resposta:fd.get("resposta")||"",analisadoPor:ME.id,analisado:now()},"update");toast("Sugestão atualizada.")});
@@ -3167,7 +3174,7 @@ function reportDoc(){
 function csv(){
   const head=["Data","Atividade","Ficha","Escola","Professor(a)","Turmas","Nº alunos","Local","Dinamização","Parceiros","Estado","Grau de execução","Famílias","Observações","Dificuldades"];
   const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
-  const rows=actsFiltradas().map(a=>[a.data,a.titulo,a.ficha?("Ficha "+a.ficha):"—",escNome(a.escola),a.professor,turmasTxt(a),alunosDe(a),(a.local||[]).join(", "),(a.dinamizacao||[]).join(", "),(a.parceiros||[]).map(parcNome).join(", "),a.estado,a.grau,a.familias,a.notas,a.dificuldades].map(q).join(";"));
+  const rows=actsFiltradas().map(a=>[a.data,a.titulo,[a.ficha?"Ficha "+a.ficha:"",a.jogo?"Jogo digital: "+a.jogo:""].filter(Boolean).join(" + ")||"—",escNome(a.escola),a.professor,turmasTxt(a),alunosDe(a),(a.local||[]).join(", "),(a.dinamizacao||[]).join(", "),(a.parceiros||[]).map(parcNome).join(", "),a.estado,a.grau,a.familias,a.notas,a.dificuldades].map(q).join(";"));
   return "﻿"+[head.map(q).join(";"),...rows].join("\r\n");
 }
 
@@ -3192,10 +3199,10 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const act=b.dataset.act,id=b.dataset.id;
   switch(act){
-    case"nova-atividade":if(needDb())formAtividade(null,b.dataset.ficha);break;
+    case"nova-atividade":if(needDb())formAtividade(null,b.dataset.ficha,b.dataset.jogo);break;
     case"editar-atividade":formAtividade(byId("atividades",id));break;
     case"apagar-atividade":if(b.dataset.confirm){await put("atividades/"+id,null,"delete");closeModal();toast("Atividade apagada.")}else{b.dataset.confirm="1";b.textContent="Carregue outra vez para confirmar"}break;
-    case"nova-sugestao":if(needDb()){formSugestao(b.dataset.ficha,b.dataset.tipo);if(b.dataset.pre){const t=$("#i-texto");if(t){t.value="Adaptação ao Pré-escolar: ";t.focus()}}}break;
+    case"nova-sugestao":if(needDb()){formSugestao(b.dataset.ficha,b.dataset.tipo,b.dataset.jogo);if(b.dataset.pre){const t=$("#i-texto");if(t){t.value="Adaptação ao Pré-escolar: ";t.focus()}}}break;
     case"analisar-sug":formAnalisarSug(byId("sugestoes",id));break;
     case"nova-evidencia":if(needDb())formEvidencia(b.dataset.ficha);break;
     case"validar-grupo":{const L=S.evidencias.filter(x=>x.grupo===id&&x.estado!=="Validada"&&x.estado!=="Recusada");for(const x of L)await put("evidencias/"+x.id,{estado:"Validada",validadoPor:ME.id},"update");toast(`${L.length} evidências validadas. Já entram nos relatórios.`);break}
