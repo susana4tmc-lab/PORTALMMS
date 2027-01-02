@@ -92,7 +92,7 @@ button.vao:hover{filter:brightness(1.18)}
 .lvl.esp{border-color:#3f86b8;background:#eef6fb}.lvl.esp em{background:#3f86b8;color:#fff}
 .topo{display:grid;gap:8px}@media(max-width:640px){.topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:2px 0 8px;box-shadow:0 8px 8px -8px #0004}.topo .lanch{grid-template-columns:repeat(4,54px);padding:6px;border-radius:14px}.topo .vg{height:54px;font-size:.74rem}.topo .vg .ft{width:48px;height:48px}.topo .tot .v{font-size:.98rem}.topo .bt{padding:7px 15px;min-height:42px}.topo .tot{flex-wrap:nowrap}}
 .nav{display:flex;align-items:center;gap:10px}.nav .bar{flex:1}.nav .rd{min-height:38px;padding:2px 13px;font-size:.92rem}.nav .rd:disabled{opacity:.35;cursor:default}
-.conts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:9px 0 2px;cursor:pointer}.cad{height:auto;border:1.5px solid #a9c8e6;border-radius:8px;box-shadow:0 2px 4px #0002}.dicc{text-align:center;font-size:.84rem;color:var(--muted)}
+.conts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:9px 0 2px;cursor:pointer}.cad{height:auto;border:1.5px solid #a9c8e6;border-radius:8px;box-shadow:0 2px 4px #0002}.rct{text-align:center;margin:8px 0 -4px}.pgo{text-align:center;border-top:1.5px dashed #0003;margin-top:10px;padding-top:8px}.pgm{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}.pgo .conts{margin:4px 0}.dicc{text-align:center;font-size:.84rem;color:var(--muted)}
 .tz{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.03;animation:tz .3s ease-in-out forwards}@keyframes tz{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.tz{stroke-dashoffset:0!important}}
 @media(min-width:641px) and (max-height:800px){#vJogo .toldo{height:30px}#vJogo .toldo:after{height:15px;bottom:-14px;-webkit-mask-size:var(--f) 15px;mask-size:var(--f) 15px}}
@@ -505,11 +505,14 @@ function passo(){
   if(G.i>=G.P.length){$("bar").style.width="100%";fim();return}
   const p=G.P[G.i];G.tent=0;G.feito=false;({cesto,compor,escolha,marcar,balanca,lanche,descobre})[p.t](p);window.scrollTo(0,0);
 }
+// mostra as moedas e notas que a criança usou, com a soma delas
+function pagou(p){const v=(p.pag||[]).slice().sort((a,b)=>b-a);if(!v.length)return"";const t=v.reduce((a,b)=>a+b,0),f=p.dec?dec:eur,e=v.map(x=>x/100).join(" + ")+" = "+t/100,rot=p.viu?(p.troco?"Uma maneira de dar o troco:":"Uma maneira de pagar:"):p.troco?"O troco que deste:":p.ja?"O dinheiro que juntaste:":"O dinheiro que usaste:";
+  return `<div class="pgo"><p><b>${rot}</b></p><div class="pgm" role="img" aria-label="${v.map(x=>nomeP(x)).join(", ")}">${v.map(x=>peca(x)).join("")}</div>${v.length===1?`<p>Basta uma ${nomeP(v[0])}.</p>`:p.dec?`<p>Ao todo, são <b>${f(t)}</b>.</p>`:`<div class="conts" style="cursor:default">${linhas([e])}</div>`}</div>`}
 function acerto(txt,falhou){
   G.feito=true;if(!(G.i in G.res))G.res[G.i]=!falhou;G.ok=Object.values(G.res).filter(Boolean).length;$("pOk").textContent=G.ok;
   if(!falhou||falhou==="2"){Som.p("ok");$("cli")&&$("cli").classList.add("feliz")}
   caixa(falhou==="v"?"ko":"ok",falhou==="v"?"Vê como se faz":falhou?"Agora sim!":G.P[G.i].t==="lanche"?"O dinheiro chega!":"Certo!",txt,true)}
-function caixa(cl,tit,txt,seg){const f=$("fb");f.className="fb "+cl;f.hidden=false;const ct=seg&&G.P[G.i]&&G.P[G.i].conta?G.P[G.i].conta():"";if(ct)txt=txt.replace(/(^|[.!?] )(?:\d[\d\s\u00a0€,]*(?: [+−] \d[\d\s\u00a0€,]*)+= \d[\d\s\u00a0€,]*\.)(?= |$)/g,(m,a)=>a.trim()).trim();f.innerHTML=`<b>${tit}</b>${txt?`<p>${txt}</p>`:""}${ct?`<div class="conts" id="ct" role="button" tabindex="0" aria-label="Ver a conta outra vez" title="Ver a conta outra vez">${ct}</div><p class="dicc">Toca na conta para a ver escrever outra vez.</p>`:""}${seg?`<div class="acts" style="margin-top:9px"><button class="bt p" id="seg" type="button">Seguinte</button></div>`:""}`;
+function caixa(cl,tit,txt,seg){const f=$("fb");f.className="fb "+cl;f.hidden=false;const ct=seg&&G.P[G.i]&&G.P[G.i].conta?G.P[G.i].conta():"";if(ct)txt=txt.replace(/(^|[.!?] )(?:\d[\d\s\u00a0€,]*(?: [+−] \d[\d\s\u00a0€,]*)+= \d[\d\s\u00a0€,]*\.)(?= |$)/g,(m,a)=>a.trim()).trim();f.innerHTML=`<b>${tit}</b>${txt?`<p>${txt}</p>`:""}${ct&&seg&&G.P[G.i].pag&&!G.P[G.i].troco?`<p class="rct"><b>O que custa:</b></p>`:""}${ct?`<div class="conts" id="ct" role="button" tabindex="0" aria-label="Ver a conta outra vez" title="Ver a conta outra vez">${ct}</div><p class="dicc">Toca na conta para a ver escrever outra vez.</p>`:""}${seg&&G.P[G.i]?pagou(G.P[G.i]):""}${seg?`<div class="acts" style="margin-top:9px"><button class="bt p" id="seg" type="button">Seguinte</button></div>`:""}`;
   if(ct){const again=()=>{$("ct").innerHTML=G.P[G.i].conta()};$("ct").onclick=again;$("ct").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();again()}}}
   if(seg){$("seg").onclick=()=>{G.i++;passo()};$("seg").focus({preventScroll:true});const a=$("ac");if(a)a.hidden=true}
   const r=f.getBoundingClientRect();if(r.bottom>innerHeight-6)scrollBy({top:r.bottom-innerHeight+14,behavior:"smooth"})}
@@ -543,13 +546,14 @@ function compor(p){
     if(s===p.alvo){
       if(p.duas&&!prim){prim=n.slice();n=[];mostra1();des();Som.p("ok");caixa("ok","Certo! Agora de outra maneira.","Usa outras moedas ou notas para fazer o mesmo valor.");return}
       if(p.duas&&chave(prim)===chave(n)){G.tent++;caixa("ko","É igual à primeira.","Troca uma nota ou moeda por outras mais pequenas, ou o contrário.");return}
-      acerto(p.certo,G.tent?"2":"");return}
+      if(!p.duas){p.pag=n.slice();p.viu=false}acerto(p.certo,G.tent?"2":"");return}
     G.tent++;Som.p("ko");const dif=Math.abs(p.alvo-s);
     if(G.tent>=2){const g=guloso(p.alvo,p.L);let t;
       if(p.duas){if(!prim){prim=g;mostra1()}n=outra(prim,p.L)||(chave(prim)===chave(g)?g:g);t=`Estas são duas maneiras de fazer ${ft(p.alvo)}.`}
       else if(p.ja){n=guloso(p.alvo-p.ja,p.L);t=`Ao dinheiro que já estava na banca juntamos ${n.map(x=>ft(x)).join(" + ")}.`}
       else{n=g;t=p.troco?`De ${ft(p.deve)} até ${ft(p.dado)} vão ${ft(p.alvo)}. ${g.length>1?g.map(x=>ft(x)).join(" + ")+" = "+ft(p.alvo)+".":""}`:g.length>1?`${g.map(x=>ft(x)).join(" + ")} = ${ft(p.alvo)}.`:`Basta uma ${nomeP(g[0],p.tipo)}: ${ft(p.alvo)}.`}
-      if(p.antes)t=p.antes+" Uma maneira de pagar: "+t.charAt(0).toLowerCase()+t.slice(1);des();acerto(t,"v")}
+      if(!p.duas){p.pag=n.slice();p.viu=true;t=p.antes||(p.troco?`De ${ft(p.deve)} até ${ft(p.dado)} vão ${ft(p.alvo)}.`:"")}
+      else if(p.antes)t=p.antes+" Uma maneira de pagar: "+t.charAt(0).toLowerCase()+t.slice(1);des();acerto(t,"v")}
     else caixa("ko","Quase!",p.troco?`Puseste ${ft(s)}. ${s<p.alvo?"É troco a menos.":"É troco a mais."} Começa em ${ft(p.deve)} e conta até ${ft(p.dado)}.`:`Tens ${ft(s)}. ${s<p.alvo?(p.q.includes("quanto é")||p.q.includes("Quanto é")?"Ainda falta. Faz a soma outra vez.":`Faltam ${ft(dif)}.`):(p.q.includes("uanto é")?"É demais. Faz a soma outra vez.":`São ${ft(dif)} a mais.`)}`)};
 }
 // desenho de um peso de ferro, com a medida escrita
